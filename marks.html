@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>විද්‍යාරාජ විද්‍යාලය - වාර විභාග ලකුණු</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Arial, sans-serif;
+      background-color: #dce6df;
+      min-height: 100vh;
+      margin: 0;
+      padding: 18px 14px;
+      color: #1f2922;
+    }
+    .container {
+      max-width: 820px;
+      margin: auto;
+      background: #ffffff;
+      padding: 22px 18px;
+      border-radius: 14px;
+      box-shadow: 0 6px 22px rgba(15, 35, 22, 0.12);
+      border: 1px solid #c6d4ca;
+    }
+    .school-header {
+      text-align: center;
+      font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #144d29;
+      background: #f4f9f5;
+      margin-bottom: 16px;
+      padding: 14px 12px;
+      border-radius: 10px;
+      border-bottom: 3px solid #1b5e20;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e0e6e1;
+    }
+    h1 {
+      margin: 0;
+      color: #14532d;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .back-btn {
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      background: #eef4ef;
+      color: #14532d;
+      border: 1px solid #1b5e20;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .back-btn:hover { background: #dce8de; }
+    .sub-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .sub-tab-btn {
+      flex: 1;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #viewTabBtn {
+      border: 2px solid #1b5e20;
+      background: #ffffff;
+      color: #1b5e20;
+    }
+    #viewTabBtn.active {
+      background: #1b5e20;
+      color: #ffffff;
+    }
+    #uploadTabBtn {
+      border: 2px solid #0f5257;
+      background: #e6f4f1;
+      color: #0f5257;
+    }
+    #uploadTabBtn.active {
+      background: #0f5257;
+      color: #ffffff;
+    }
+    .search-box, .lock-box {
+      background: #f8fbf9;
+      border: 1px solid #dce5de;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .filter-row { grid-template-columns: 1fr; }
+    }
+    .field { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #14532d;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 15px;
+      border: 1px solid #b8c7bc;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+    .search-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      background: #1b5e20;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .search-btn:hover { background: #14532d; }
+    .upload-btn {
+      width: 100%;
+      padding: 12px 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      background: #0f5257;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .upload-btn:hover { background: #0a3b3f; }
+    .status {
+      color: #4b5c50;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .error { color: #c5221f; }
+    .result-card {
+      border: 1px solid #dce5de;
+      border-left: 5px solid #1b5e20;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      background: #f8fbf9;
+    }
+    .student-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 6px;
+    }
+    .student-meta {
+      font-size: 14px;
+      color: #14532d;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      background: #eaf4ec;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #144d29;
+    }
+    .marks-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+    .marks-table th, .marks-table td {
+      padding: 8px 10px;
+      border: 1px solid #dce5de;
+      text-align: left;
+    }
+    .marks-table th {
+      background: #eef5f0;
+      color: #14532d;
+      font-weight: 700;
+    }
+    .grade-badge {
+      display: inline-block;
+      min-width: 28px;
+      text-align: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      background: #e6f4ea;
+      color: #14532d;
+    }
+    .grade-W { background: #fdecec; color: #b42318; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="school-header">විද්‍යාරාජ විද්‍යාලය</div>
+    <div class="top-bar">
+      <h1 id="pageHeading">වාර විභාග ලකුණු</h1>
+      <button type="button" class="back-btn" id="backBtn">ආපසු</button>
+    </div>
+
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab-btn active" id="viewTabBtn">ලකුණු බලන්න</button>
+      <button type="button" class="sub-tab-btn" id="uploadTabBtn">ලකුණු Upload කරන්න (ගුරු)</button>
+    </div>
+
+    <!-- VIEW MARKS SECTION -->
+    <div id="viewSection">
+      <div class="search-box">
+        <div class="filter-row">
+          <div class="field">
+            <label for="yearSelect">අවුරුද්ද තෝරන්න</label>
+            <select id="yearSelect">
+              <option value="2026" selected>2026</option>
+              <option value="2025">2025</option>
+              <option value="2024">2024</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="termSelect">වාරය තෝරන්න</label>
+            <select id="termSelect">
+              <option value="1">1 වන වාරය</option>
+              <option value="2">2 වන වාරය</option>
+              <option value="3">3 වන වාරය</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="queryInput">Admission අංකය හෝ ශිෂ්‍යයාගේ නම</label>
+          <input id="queryInput" type="text" placeholder="උදා: 11975 හෝ නම ඇතුළත් කරන්න" />
+        </div>
+        <button type="button" class="search-btn" id="searchBtn">ලකුණු සොයන්න</button>
+      </div>
+
+      <div id="status" class="status">අවුරුද්ද සහ වාරය තෝරා Admission අංකය හෝ නම ඇතුළත් කර සොයන්න.</div>
+      <div id="resultsList"></div>
+    </div>
+
+    <!-- UPLOAD JSON SECTION (TEACHER) -->
+    <div id="uploadSection" class="hidden">
+      <div id="passcodeBox" class="lock-box" style="max-width:420px;margin:10px auto;">
+        <div class="field">
+          <label for="passcodeInput">ගුරු මුරපදය (Password)</label>
+          <input id="passcodeInput" type="password" placeholder="මුරපදය ඇතුළත් කරන්න" />
+        </div>
+        <button type="button" class="upload-btn" id="unlockBtn">ඇතුළු වන්න</button>
+        <div id="passError" class="status error" style="margin-top:10px;"></div>
+      </div>
+
+      <div id="uploaderWrap" class="hidden">
+        <div class="search-box">
+          <div class="field">
+            <label for="jsonFileInput">JSON ලකුණු ෆයිල් එක තෝරන්න (term_marks_2026.json)</label>
+            <input id="jsonFileInput" type="file" accept=".json,application/json" />
+          </div>
+          <button type="button" class="upload-btn" id="startUploadBtn">Firebase වෙත Upload කරන්න</button>
+          <div id="uploadStatus" class="status" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      query,
+      where,
+      doc,
+      writeBatch
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const TEACHER_PASSCODE = "1234";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjd8TZauFkVn-GRB46MRduNJJ5e47sWC8",
+      authDomain: "vidyaraja-school-app.firebaseapp.com",
+      projectId: "vidyaraja-school-app",
+      storageBucket: "vidyaraja-school-app.firebasestorage.app",
+      messagingSenderId: "338243345867",
+      appId: "1:338243345867:web:a6adb16d88e41dca632a4e",
+      measurementId: "G-CY7TK6QJM"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const rawClass = (params.get("class") || "").trim();
+
+    document.getElementById("pageHeading").textContent = rawClass
+      ? `වාර විභාග ලකුණු (${rawClass})`
+      : "වාර විභාග ලකුණු";
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      window.location.href = rawClass
+        ? `class.html?class=${encodeURIComponent(rawClass)}`
+        : "class.html";
+    });
+
+    // Tabs & Teacher Lock
+    const viewTabBtn = document.getElementById("viewTabBtn");
+    const uploadTabBtn = document.getElementById("uploadTabBtn");
+    const viewSection = document.getElementById("viewSection");
+    const uploadSection = document.getElementById("uploadSection");
+    const passcodeBox = document.getElementById("passcodeBox");
+    const uploaderWrap = document.getElementById("uploaderWrap");
+    const passcodeInput = document.getElementById("passcodeInput");
+    const passError = document.getElementById("passError");
+
+    let isUnlocked = sessionStorage.getItem("teacherUnlocked") === "1";
+
+    function updateLockUI() {
+      passcodeBox.classList.toggle("hidden", isUnlocked);
+      uploaderWrap.classList.toggle("hidden", !isUnlocked);
+      passError.textContent = "";
+    }
+
+    viewTabBtn.addEventListener("click", () => {
+      viewSection.classList.remove("hidden");
+      uploadSection.classList.add("hidden");
+      viewTabBtn.classList.add("active");
+      uploadTabBtn.classList.remove("active");
+    });
+
+    uploadTabBtn.addEventListener("click", () => {
+      viewSection.classList.add("hidden");
+      uploadSection.classList.remove("hidden");
+      uploadTabBtn.classList.add("active");
+      viewTabBtn.classList.remove("active");
+      updateLockUI();
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      if (passcodeInput.value === TEACHER_PASSCODE) {
+        isUnlocked = true;
+        sessionStorage.setItem("teacherUnlocked", "1");
+        passcodeInput.value = "";
+        updateLockUI();
+      } else {
+        passError.textContent = "මුරපදය වැරදියි. නැවත උත්සාහ කරන්න.";
+      }
+    });
+
+    // Bulk Upload JSON to Firestore term_marks
+    document.getElementById("startUploadBtn").addEventListener("click", async () => {
+      const fileInput = document.getElementById("jsonFileInput");
+      const uploadStatus = document.getElementById("uploadStatus");
+      const btn = document.getElementById("startUploadBtn");
+
+      if (!fileInput.files || !fileInput.files[0]) {
+        uploadStatus.classList.add("error");
+        uploadStatus.textContent = "කරුණාකර term_marks_2026.json ෆයිල් එක තෝරන්න.";
+        return;
+      }
+
+      uploadStatus.classList.remove("error");
+      uploadStatus.textContent = "ෆයිල් එක කියවමින් පවතී...";
+      btn.disabled = true;
+
+      try {
+        const text = await fileInput.files[0].text();
+        const records = JSON.parse(text);
+        if (!Array.isArray(records) || records.length === 0) {
+          throw new Error("වලංගු ලකුණු දත්ත හමු නොවීය.");
+        }
+
+        const chunkSize = 400;
+        let uploaded = 0;
+        for (let i = 0; i < records.length; i += chunkSize) {
+          const chunk = records.slice(i, i + chunkSize);
+          const batch = writeBatch(db);
+          for (const rec of chunk) {
+            const id = rec.docId || `${rec.year}_T${rec.term}_${rec.className}_${rec.indexNo || Math.random()}`;
+            const { docId, ...cleanRec } = rec;
+            batch.set(doc(db, "term_marks", id), cleanRec);
+          }
+          await batch.commit();
+          uploaded += chunk.length;
+          uploadStatus.textContent = `Upload වෙමින් පවතී: ${uploaded} / ${records.length}...`;
+        }
+
+        uploadStatus.textContent = `සාර්ථකයි! ශිෂ්‍ය වාර්තා ${uploaded}ක් Firebase වෙත ඇතුළත් කරන ලදී.`;
+      } catch (err) {
+        console.error(err);
+        uploadStatus.classList.add("error");
+        uploadStatus.textContent = `Upload දෝෂයක්: ${err.code || err.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Search Marks
+    const yearSelect = document.getElementById("yearSelect");
+    const termSelect = document.getElementById("termSelect");
+    const queryInput = document.getElementById("queryInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const statusEl = document.getElementById("status");
+    const resultsListEl = document.getElementById("resultsList");
+
+    async function searchMarks() {
+      const qText = queryInput.value.trim();
+      const qLower = qText.toLowerCase();
+      const yearVal = yearSelect.value;
+      const termVal = termSelect.value;
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = `${yearVal} වර්ෂයේ ${termVal} වන වාරයේ ලකුණු සොයමින් පවතී...`;
+      resultsListEl.innerHTML = "";
+
+      try {
+        // Index No හෝ නම සොයන විට පන්තිය (rawClass) නිසා පරණ අවුරුදු වාර/පන්ති මඟහැරීම වළක්වන්න
+        const constraints = [
+          where("year", "==", yearVal),
+          where("term", "==", termVal)
+        ];
+
+        // සෙවුම් පදයක් (Index No / නම) නැති විට පමණක් rawClass තිබේ නම් ඒ පන්තිය පෙරන්න
+        if (!qText && rawClass) {
+          constraints.push(where("className", "==", rawClass));
+        }
+
+        const snap = await getDocs(query(collection(db, "term_marks"), ...constraints));
+
+        const matches = [];
+        snap.forEach((docSnap) => {
+          const data = docSnap.data();
+          const name = String(data.studentName || "").trim();
+          const indexNo = String(data.indexNo || "").trim();
+
+          let textOk = true;
+          if (qText) {
+            const isExactIndex = indexNo === qText;
+            const isNameMatch = name.toLowerCase().includes(qLower);
+            textOk = isExactIndex || isNameMatch;
+          }
+
+          if (textOk) {
+            matches.push(data);
+          }
+        });
+
+        if (matches.length === 0) {
+          statusEl.textContent = `${yearVal} වර්ෂයේ ${termVal} වන වාරයට ගැළපෙන ලකුණු වාර්තා හමු නොවීය.`;
+          return;
+        }
+
+        statusEl.textContent = `${yearVal} - ${termVal} වන වාරය සඳහා වාර්තා ${matches.length}ක් හමු විය.`;
+
+        for (const data of matches) {
+          const card = document.createElement("div");
+          card.className = "result-card";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "student-name";
+          nameEl.textContent = data.studentName || "(නම සඳහන් නැත)";
+          card.appendChild(nameEl);
+
+          const metaEl = document.createElement("div");
+          metaEl.className = "student-meta";
+          metaEl.textContent = `Admission අංකය: ${data.indexNo || "-"}  |  පන්තිය: ${data.className || "-"}  |  අවුරුද්ද: ${data.year}  |  වාරය: ${data.term} වන වාරය`;
+          card.appendChild(metaEl);
+
+          const summaryEl = document.createElement("div");
+          summaryEl.className = "summary-strip";
+          summaryEl.innerHTML = `
+            <span>මුළු ලකුණු (Total): ${data.total ?? "-"}</span>
+            <span>|</span>
+            <span>සාමාන්‍යය (Average): ${data.average ?? "-"}</span>
+            <span>|</span>
+            <span>ස්ථානය (Position): ${data.position || "-"}</span>
+          `;
+          card.appendChild(summaryEl);
+
+          if (data.subjects && typeof data.subjects === "object") {
+            const entries = Object.entries(data.subjects);
+            if (entries.length > 0) {
+              const table = document.createElement("table");
+              table.className = "marks-table";
+              table.innerHTML = `
+                <thead>
+                  <tr>
+                    <th>විෂය</th>
+                    <th>ලකුණු</th>
+                    <th>ශ්‍රේණිය</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${entries.map(([sub, val]) => {
+                    const mark = typeof val === "object" ? val.mark : val;
+                    const grade = typeof val === "object" ? (val.grade || "-") : "-";
+                    const cls = grade === "W" || grade === "ab" ? "grade-badge grade-W" : "grade-badge";
+                    return `<tr><td>${sub}</td><td><strong>${mark}</strong></td><td><span class="${cls}">${grade}</span></td></tr>`;
+                  }).join("")}
+                </tbody>
+              `;
+              card.appendChild(table);
+            }
+          }
+
+          resultsListEl.appendChild(card);
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක් ඇති විය: ${err.code || err.message}`;
+      }
+    }
+
+    searchBtn.addEventListener("click", searchMarks);
+    queryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        searchMarks();
+      }
+    });
+  </script>
+</body>
+</html>

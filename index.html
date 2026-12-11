@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>විද්‍යාරාජ විද්‍යාලය</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f6f3;
+      margin: 0;
+      padding: 16px;
+      color: #1f2922;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 24px 18px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .school-header {
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: #1b5e20;
+      margin-bottom: 22px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #1b5e20;
+    }
+    .class-box {
+      background: #f8fbf9;
+      border: 1px solid #dce5de;
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .class-label {
+      display: block;
+      font-size: 18px;
+      font-weight: bold;
+      color: #14532d;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    select {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 17px;
+      border: 1px solid #1b5e20;
+      border-radius: 8px;
+      background: #fff;
+      color: #1f2922;
+      margin-bottom: 14px;
+    }
+    .go-btn {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 18px;
+      font-weight: bold;
+      background: #1b5e20;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .go-btn:hover {
+      background: #14532d;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="school-header">විද්‍යාරාජ විද්‍යාලය</div>
+
+    <div class="class-box">
+      <label for="classSelect" class="class-label">ඔබේ පන්තිය</label>
+      <select id="classSelect">
+        <option value="">-- පන්තිය තෝරන්න --</option>
+      </select>
+      <button type="button" class="go-btn" id="goClassBtn">පන්තියට යන්න</button>
+    </div>
+  </div>
+
+  <script>
+    const classSelect = document.getElementById("classSelect");
+    for (let grade = 1; grade <= 13; grade++) {
+      for (const sec of ["A", "B"]) {
+        const cls = `${grade}${sec}`;
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = cls;
+        classSelect.appendChild(opt);
+      }
+    }
+
+    document.getElementById("goClassBtn").addEventListener("click", () => {
+      const selectedClass = classSelect.value;
+      if (!selectedClass) {
+        alert("කරුණාකර ඔබේ පන්තිය තෝරන්න.");
+        return;
+      }
+      window.location.href = `class.html?class=${encodeURIComponent(selectedClass)}`;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>විද්‍යාරාජ විද්‍යාලය - පන්තිය</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Arial, sans-serif;
+      background-color: #dce6df;
+      min-height: 100vh;
+      margin: 0;
+      padding: 18px 14px;
+      color: #1f2922;
+    }
+    .container {
+      max-width: 820px;
+      margin: auto;
+      background: #ffffff;
+      padding: 24px 18px;
+      border-radius: 14px;
+      box-shadow: 0 6px 22px rgba(15, 35, 22, 0.12);
+      border: 1px solid #c6d4ca;
+    }
+    .school-header {
+      text-align: center;
+      font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #144d29;
+      background: #f4f9f5;
+      margin-bottom: 16px;
+      padding: 14px 12px;
+      border-radius: 10px;
+      border-bottom: 3px solid #1b5e20;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #e0e6e1;
+    }
+    h1 {
+      margin: 0;
+      color: #14532d;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    h2 {
+      margin: 0 0 12px 0;
+      color: #14532d;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .back-btn {
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      background: #eef4ef;
+      color: #14532d;
+      border: 1px solid #1b5e20;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .back-btn:hover { background: #dce8de; }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .menu-btn {
+      width: 100%;
+      padding: 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      color: #ffffff;
+    }
+    .marks-btn { background-color: #1b5e20; }
+    .marks-btn:hover { background-color: #144818; }
+    .notices-btn { background-color: #0f5257; }
+    .notices-btn:hover { background-color: #0a3b3f; }
+
+    .section-card {
+      background: #f8fbf9;
+      border: 1px solid #dce5de;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    /* Quick Links */
+    .links-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .link-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid #cfe0d4;
+      border-left: 4px solid #1b5e20;
+      border-radius: 8px;
+      padding: 12px 14px;
+      text-decoration: none;
+      color: #1f2922;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .link-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(20, 83, 45, 0.1);
+    }
+    .link-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: #14532d;
+      margin-bottom: 4px;
+    }
+    .link-desc {
+      font-size: 13px;
+      color: #4b5c50;
+      margin-bottom: 8px;
+    }
+    .link-cta {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f5257;
+    }
+
+    /* Term Tabs for Past Papers */
+    .term-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .term-tab-btn {
+      flex: 1;
+      min-width: 110px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1.5px solid #1b5e20;
+      background: #ffffff;
+      color: #1b5e20;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .term-tab-btn.active {
+      background: #1b5e20;
+      color: #ffffff;
+    }
+
+    .resource-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .resource-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid #dce5de;
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .res-title {
+      font-weight: 700;
+      color: #111;
+      font-size: 14px;
+    }
+    .res-meta {
+      font-size: 12px;
+      color: #4b5c50;
+      margin-top: 2px;
+    }
+    .dl-btn {
+      padding: 8px 14px;
+      background: #0f5257;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .dl-btn:hover { background: #0a3b3f; }
+
+    /* Teacher Upload Box */
+    .teacher-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed #c6d4ca;
+    }
+    .field { margin-bottom: 10px; }
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #14532d;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 14px;
+      border: 1px solid #b8c7bc;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .save-btn {
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      background: #1b5e20;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .save-btn:hover { background: #144818; }
+    .status {
+      font-size: 13px;
+      color: #4b5c50;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+    .error { color: #c5221f; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="school-header">විද්‍යාරාජ විද්‍යාලය</div>
+    <div class="top-bar">
+      <h1 id="classTitle">පන්තිය</h1>
+      <button type="button" class="back-btn" id="backBtn">පන්ති වෙනස් කරන්න</button>
+    </div>
+
+    <!-- Main Class Actions -->
+    <div class="menu-grid">
+      <button type="button" class="menu-btn marks-btn" id="marksBtn">වාර විභාග ලකුණු</button>
+      <button type="button" class="menu-btn notices-btn" id="noticesBtn">නිවේදන</button>
+    </div>
+
+    <!-- 1. Useful Websites for Students -->
+    <div class="section-card">
+      <h2>📚 වැදගත් වෙබ් අඩවි (Textbooks, e-Thaksalawa සහ අනෙකුත්)</h2>
+      <div id="quickLinksGrid" class="links-grid"></div>
+    </div>
+
+    <!-- 2. Past Term Papers (Filtered by Class & Split into 3 Terms) -->
+    <div class="section-card">
+      <h2 id="pastPapersHeading">📝 පසුගිය වාර විභාග ප්‍රශ්න පත්‍ර</h2>
+      <div class="term-tabs">
+        <button type="button" class="term-tab-btn active" data-term="1">1 වන වාරය</button>
+        <button type="button" class="term-tab-btn" data-term="2">2 වන වාරය</button>
+        <button type="button" class="term-tab-btn" data-term="3">3 වන වාරය</button>
+      </div>
+      <div id="pastPapersStatus" class="status">ප්‍රශ්න පත්‍ර පූරණය වෙමින් පවතී...</div>
+      <div id="pastPapersList" class="resource-list"></div>
+    </div>
+
+    <!-- 3. Practice Papers & Important Documents (Download + Teacher Add) -->
+    <div class="section-card">
+      <h2>📄 Practice Papers සහ වැදගත් ලේඛන</h2>
+      <div id="practiceStatus" class="status">ලේඛන පූරණය වෙමින් පවතී...</div>
+      <div id="practiceList" class="resource-list"></div>
+
+      <div class="teacher-box">
+        <div id="teacherLockArea">
+          <div class="form-grid">
+            <div class="field">
+              <label for="teacherPassInput">ගුරු මුරපදය (ලේඛන / Papers එකතු කිරීමට)</label>
+              <input id="teacherPassInput" type="password" placeholder="මුරපදය ඇතුළත් කරන්න" />
+            </div>
+            <div class="field" style="display:flex;align-items:flex-end;">
+              <button type="button" class="save-btn" id="teacherUnlockBtn">Unlock කරන්න</button>
+            </div>
+          </div>
+          <div id="teacherPassError" class="status error"></div>
+        </div>
+
+        <div id="teacherUploadForm" class="hidden">
+          <h2 style="font-size:15px;margin-bottom:10px;">➕ නව Paper / Document එකතු කරන්න (ගුරු)</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="resCategory">වර්ගය</label>
+              <select id="resCategory">
+                <option value="past">පසුගිය වාර ප්‍රශ්න පත්‍රය (Past Paper)</option>
+                <option value="practice">Practice Paper / වැදගත් Document</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="resTerm">වාරය (Past Paper නම්)</label>
+              <select id="resTerm">
+                <option value="1">1 වන වාරය</option>
+                <option value="2">2 වන වාරය</option>
+                <option value="3">3 වන වාරය</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="resTitle">මාතෘකාව / විෂය</label>
+              <input id="resTitle" type="text" placeholder="උදා: ගණිතය - Practice Paper 01" />
+            </div>
+            <div class="field">
+              <label for="resUrl">Download / View Link (URL)</label>
+              <input id="resUrl" type="url" placeholder="https://..." />
+            </div>
+          </div>
+          <button type="button" class="save-btn" id="addResourceBtn">Save කරන්න</button>
+          <div id="addResStatus" class="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const TEACHER_PASSCODE = "1234";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjd8TZauFkVn-GRB46MRduNJJ5e47sWC8",
+      authDomain: "vidyaraja-school-app.firebaseapp.com",
+      projectId: "vidyaraja-school-app",
+      storageBucket: "vidyaraja-school-app.firebasestorage.app",
+      messagingSenderId: "338243345867",
+      appId: "1:338243345867:web:a6adb16d88e41dca632a4e",
+      measurementId: "G-CY7TK6QJM"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const selectedClass = (params.get("class") || "").trim();
+
+    document.getElementById("classTitle").textContent = selectedClass
+      ? `පන්තිය: ${selectedClass}`
+      : "සියලුම පන්ති";
+
+    document.getElementById("pastPapersHeading").textContent = selectedClass
+      ? `📝 පසුගිය වාර විභාග ප්‍රශ්න පත්‍ර (${selectedClass})`
+      : "📝 පසුගිය වාර විභාග ප්‍රශ්න පත්‍ර";
+
+    document.getElementById("backBtn").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+    document.getElementById("marksBtn").addEventListener("click", () => {
+      window.location.href = selectedClass
+        ? `marks.html?class=${encodeURIComponent(selectedClass)}`
+        : "marks.html";
+    });
+    document.getElementById("noticesBtn").addEventListener("click", () => {
+      window.location.href = selectedClass
+        ? `class-notices.html?class=${encodeURIComponent(selectedClass)}`
+        : "class-notices.html";
+    });
+
+    // Quick links for students (customize URLs here as needed)
+    const QUICK_LINKS = [
+      {
+        title: "පෙළපොත් (Textbooks)",
+        desc: "පාසල් පෙළපොත් PDF බාගැනීම සඳහා",
+        url: "https://www.nie.lk/",
+        cta: "වෙබ් පිටුවට යන්න →"
+      },
+      {
+        title: "ඊ-තක්සලාව (e-Thaksalawa)",
+        desc: "පැවරුම්, පාඩම් සහ අධ්‍යයන ද්‍රව්‍ය සඳහා",
+        url: "https://www.e-thaksalawa.moe.gov.lk/",
+        cta: "e-Thaksalawa වෙත යන්න →"
+      },
+      {
+        title: "අධ්‍යාපන අමාත්‍යාංශය (MOE)",
+        desc: "ජාතික අධ්‍යාපන තොරතුරු සහ ද්‍රව්‍ය",
+        url: "https://www.moe.gov.lk/",
+        cta: "වෙබ් පිටුවට යන්න →"
+      }
+    ];
+
+    const quickLinksGrid = document.getElementById("quickLinksGrid");
+    quickLinksGrid.innerHTML = QUICK_LINKS.map((item) => `
+      <a class="link-card" href="${item.url}" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="link-title">${item.title}</div>
+          <div class="link-desc">${item.desc}</div>
+        </div>
+        <div class="link-cta">${item.cta}</div>
+      </a>
+    `).join("");
+
+    // Term Tabs & Firestore Resources
+    let activeTerm = "1";
+    let allClassResources = [];
+
+    const termBtns = document.querySelectorAll(".term-tab-btn");
+    termBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        termBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTerm = btn.dataset.term;
+        renderPastPapers();
+      });
+    });
+
+    function renderPastPapers() {
+      const listEl = document.getElementById("pastPapersList");
+      const statusEl = document.getElementById("pastPapersStatus");
+
+      const filtered = allClassResources.filter(
+        (r) => r.category === "past" && String(r.term) === String(activeTerm)
+      );
+
+      if (filtered.length === 0) {
+        statusEl.textContent = `${activeTerm} වන වාරයට අදාළ ප්‍රශ්න පත්‍ර තවම ඇතුළත් කර නැත.`;
+        listEl.innerHTML = "";
+        return;
+      }
+
+      statusEl.textContent = `${activeTerm} වන වාරය සඳහා ප්‍රශ්න පත්‍ර ${filtered.length}ක් ඇත.`;
+      listEl.innerHTML = filtered.map((r) => `
+        <div class="resource-item">
+          <div>
+            <div class="res-title">${r.title || "ප්‍රශ්න පත්‍රය"}</div>
+            <div class="res-meta">පන්තිය: ${r.className || "-"} | ${r.term} වන වාරය</div>
+          </div>
+          <a class="dl-btn" href="${r.url}" target="_blank" rel="noopener noreferrer">Download / බලන්න</a>
+        </div>
+      `).join("");
+    }
+
+    function renderPracticeDocs() {
+      const listEl = document.getElementById("practiceList");
+      const statusEl = document.getElementById("practiceStatus");
+
+      const filtered = allClassResources.filter((r) => r.category === "practice");
+
+      if (filtered.length === 0) {
+        statusEl.textContent = "Practice Papers හෝ වැදගත් ලේඛන තවම ඇතුළත් කර නැත.";
+        listEl.innerHTML = "";
+        return;
+      }
+
+      statusEl.textContent = `ලේඛන ${filtered.length}ක් Download කිරීමට ඇත.`;
+      listEl.innerHTML = filtered.map((r) => `
+        <div class="resource-item">
+          <div>
+            <div class="res-title">${r.title || "ලේඛනය"}</div>
+            <div class="res-meta">පන්තිය: ${r.className || "-"}</div>
+          </div>
+          <a class="dl-btn" href="${r.url}" target="_blank" rel="noopener noreferrer">Download / බලන්න</a>
+        </div>
+      `).join("");
+    }
+
+    async function loadClassResources() {
+      try {
+        const constraints = [];
+        if (selectedClass) {
+          constraints.push(where("className", "==", selectedClass));
+        }
+        const snap = await getDocs(query(collection(db, "class_resources"), ...constraints));
+        allClassResources = [];
+        snap.forEach((docSnap) => {
+          allClassResources.push(docSnap.data());
+        });
+        renderPastPapers();
+        renderPracticeDocs();
+      } catch (err) {
+        console.error(err);
+        document.getElementById("pastPapersStatus").classList.add("error");
+        document.getElementById("pastPapersStatus").textContent =
+          `දත්ත ගැනීමේ දෝෂයක්: ${err.code || err.message}`;
+        document.getElementById("practiceStatus").textContent = "";
+      }
+    }
+
+    // Teacher Lock & Add Resource
+    const teacherLockArea = document.getElementById("teacherLockArea");
+    const teacherUploadForm = document.getElementById("teacherUploadForm");
+    const teacherPassInput = document.getElementById("teacherPassInput");
+    const teacherPassError = document.getElementById("teacherPassError");
+
+    function updateTeacherUI() {
+      const unlocked = sessionStorage.getItem("teacherUnlocked") === "1";
+      teacherLockArea.classList.toggle("hidden", unlocked);
+      teacherUploadForm.classList.toggle("hidden", !unlocked);
+    }
+
+    document.getElementById("teacherUnlockBtn").addEventListener("click", () => {
+      if (teacherPassInput.value === TEACHER_PASSCODE) {
+        sessionStorage.setItem("teacherUnlocked", "1");
+        teacherPassInput.value = "";
+        teacherPassError.textContent = "";
+        updateTeacherUI();
+      } else {
+        teacherPassError.textContent = "මුරපදය වැරදියි.";
+      }
+    });
+
+    document.getElementById("addResourceBtn").addEventListener("click", async () => {
+      const category = document.getElementById("resCategory").value;
+      const term = document.getElementById("resTerm").value;
+      const title = document.getElementById("resTitle").value.trim();
+      const url = document.getElementById("resUrl").value.trim();
+      const statusEl = document.getElementById("addResStatus");
+
+      if (!title || !url) {
+        statusEl.classList.add("error");
+        statusEl.textContent = "කරුණාකර මාතෘකාව සහ Link (URL) එක ඇතුළත් කරන්න.";
+        return;
+      }
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = "Save කරමින් පවතී...";
+
+      try {
+        await addDoc(collection(db, "class_resources"), {
+          className: selectedClass || "All",
+          category,
+          term: category === "past" ? term : null,
+          title,
+          url,
+          createdAt: new Date().toISOString()
+        });
+
+        document.getElementById("resTitle").value = "";
+        document.getElementById("resUrl").value = "";
+        statusEl.textContent = "සාර්ථකව Save කරන ලදී!";
+        await loadClassResources();
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
+      }
+    });
+
+    updateTeacherUI();
+    loadClassResources();
+  </script>
+</body>
+</html>
