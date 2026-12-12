@@ -15,7 +15,7 @@
       color: #1f2922;
     }
     .container {
-      max-width: 820px;
+      max-width: 860px;
       margin: auto;
       background: #ffffff;
       padding: 24px 18px;
@@ -100,6 +100,92 @@
       border-radius: 12px;
       padding: 16px;
       margin-bottom: 20px;
+    }
+    .teacher-badge {
+      background: #e9f3ec;
+      color: #14532d;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    /* Timetable Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid #dce5de;
+      border-radius: 8px;
+    }
+    table.tt-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 600px;
+      font-size: 13px;
+    }
+    table.tt-table th,
+    table.tt-table td {
+      border: 1px solid #d5e0d8;
+      padding: 8px 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    table.tt-table th {
+      background: #1b5e20;
+      color: #ffffff;
+      font-weight: 700;
+    }
+    table.tt-table td.period-col {
+      background: #f1f6f2;
+      font-weight: 700;
+      color: #14532d;
+      white-space: nowrap;
+    }
+    table.tt-table input.cell-input {
+      width: 100%;
+      padding: 6px;
+      font-size: 12px;
+      border: 1px solid #9ab3a2;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    /* Cleaning Chart Grid */
+    .clean-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .clean-day-card {
+      background: #ffffff;
+      border: 1px solid #cfe0d4;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .clean-day-title {
+      font-weight: 700;
+      color: #14532d;
+      font-size: 14px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #e7efe9;
+      padding-bottom: 4px;
+    }
+    .clean-day-body {
+      white-space: pre-line;
+      font-size: 13px;
+      color: #263229;
+      line-height: 1.5;
+    }
+    .clean-day-card textarea {
+      width: 100%;
+      min-height: 75px;
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px;
+      border: 1px solid #9ab3a2;
+      border-radius: 6px;
+      margin-top: 4px;
     }
 
     /* Quick Links */
@@ -204,6 +290,53 @@
     }
     .dl-btn:hover { background: #0a3b3f; }
 
+    /* Class Teacher Message Box */
+    .msg-box {
+      background: #ffffff;
+      border: 1px solid #cfe0d4;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    textarea.msg-textarea {
+      width: 100%;
+      min-height: 80px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 14px;
+      border: 1px solid #b8c7bc;
+      border-radius: 8px;
+      resize: vertical;
+    }
+    .privacy-note {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f5257;
+      background: #eef7f7;
+      border: 1px solid #c6e0e2;
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+    .msg-item {
+      background: #f8fbf9;
+      border: 1px solid #cfe0d4;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .msg-meta {
+      font-size: 12px;
+      color: #4b5c50;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .msg-text {
+      white-space: pre-line;
+      font-size: 14px;
+      color: #1f2922;
+    }
+
     /* Teacher Upload Box */
     .teacher-box {
       margin-top: 14px;
@@ -232,23 +365,29 @@
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
     }
-    .save-btn {
+    .save-btn, .view-btn {
       padding: 10px 16px;
       font-family: inherit;
       font-size: 14px;
       font-weight: 700;
-      background: #1b5e20;
       color: #ffffff;
       border: none;
       border-radius: 8px;
       cursor: pointer;
     }
+    .save-btn { background: #1b5e20; }
     .save-btn:hover { background: #144818; }
+    .view-btn { background: #0f5257; }
+    .view-btn:hover { background: #0a3b3f; }
     .status {
       font-size: 13px;
       color: #4b5c50;
       font-weight: 600;
       margin-top: 8px;
+    }
+    .muted {
+      color: #647469;
+      font-style: italic;
     }
     .error { color: #c5221f; }
     .hidden { display: none; }
@@ -266,6 +405,82 @@
     <div class="menu-grid">
       <button type="button" class="menu-btn marks-btn" id="marksBtn">වාර විභාග ලකුණු</button>
       <button type="button" class="menu-btn notices-btn" id="noticesBtn">නිවේදන</button>
+    </div>
+
+    <!-- Class Timetable -->
+    <div class="section-card">
+      <h2>📅 පන්ති කාලසටහන (Class Timetable)</h2>
+      <div id="classTeacherBadge" class="teacher-badge">පන්ති භාර ගුරු: -</div>
+      <div id="timetableNotice" class="status"></div>
+      <div id="timetableContainer"></div>
+
+      <div id="timetableEditPanel" class="teacher-box hidden">
+        <div class="field">
+          <label for="editClassTeacherInput">පන්ති භාර ගුරුතුමා / ගුරුතුමිය</label>
+          <input id="editClassTeacherInput" type="text" placeholder="ගුරුතුමාගේ / ගුරුතුමියගේ නම" />
+        </div>
+        <button type="button" class="save-btn" id="saveTimetableBtn">කාලසටහන Save කරන්න</button>
+        <div id="saveTimetableStatus" class="status"></div>
+      </div>
+    </div>
+
+    <!-- Cleaning Chart -->
+    <div class="section-card">
+      <h2>🧹 පිරිසිදු කිරීමේ කාලසටහන (Cleaning Chart)</h2>
+      <div id="cleaningDisplayGrid" class="clean-grid"></div>
+      <div id="cleaningEditGrid" class="clean-grid hidden"></div>
+      <div id="cleaningEditPanel" class="teacher-box hidden">
+        <button type="button" class="save-btn" id="saveCleaningBtn">Cleaning Chart Save කරන්න</button>
+        <div id="saveCleaningStatus" class="status"></div>
+      </div>
+    </div>
+
+    <!-- Message to Class Teacher -->
+    <div class="section-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin:0;">✉️ පන්තිභාර ගුරුතුමියට පණිවිඩයක්</h2>
+        <button type="button" class="view-btn" id="toggleClassMsgViewerBtn">පණිවිඩ බලන්න (මුරපදයෙන්)</button>
+      </div>
+
+      <div class="msg-box">
+        <div class="form-grid">
+          <div class="field">
+            <label for="classMsgAdmissionNo">ඇතුළත් වීමේ අංකය (අනිවාර්යයි)</label>
+            <input id="classMsgAdmissionNo" type="text" placeholder="උදා: 12345" required />
+          </div>
+          <div class="field">
+            <label for="classMsgSender">ඔබේ නම (අත්‍යවශ්‍ය නොවේ)</label>
+            <input id="classMsgSender" type="text" placeholder="උදා: ශිෂ්‍යයා / දෙමාපියා" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="classMsgText">පණිවිඩය / අදහස</label>
+          <textarea id="classMsgText" class="msg-textarea" placeholder="පන්තිභාර ගුරුතුමියට යැවිය යුතු පණිවිඩය මෙහි ලියන්න..."></textarea>
+        </div>
+        <button type="button" class="save-btn" id="sendClassMsgBtn">පණිවිඩය යවන්න</button>
+        <div class="privacy-note">
+          මෙම අදහස් ඔබගේ පන්තිභාර ගුරුතුමිය වෙත පමණක් යොමු වේ
+        </div>
+        <div id="sendClassMsgStatus" class="status"></div>
+      </div>
+
+      <div id="classMsgViewerPanel" class="msg-box hidden" style="margin-bottom:0;background:#f4f8f5;">
+        <div id="classMsgAuthBox">
+          <label for="classMsgPassInput">ගුරු මුරපදය (පණිවිඩ බැලීමට)</label>
+          <input id="classMsgPassInput" type="password" placeholder="මුරපදය ඇතුළත් කරන්න" />
+          <button type="button" class="view-btn" id="classMsgUnlockBtn" style="margin-top:8px;">පණිවිඩ පෙන්වන්න</button>
+          <div id="classMsgErr" class="status error"></div>
+        </div>
+
+        <div id="classMsgListBox" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <div style="font-weight:700;color:#14532d;font-size:14px;">📥 මෙම පන්තියට ලැබී ඇති පණිවිඩ</div>
+            <button type="button" class="back-btn" id="classMsgLockBtn">Lock කරන්න</button>
+          </div>
+          <div id="classMsgListStatus" class="status"></div>
+          <div id="classMsgListContainer"></div>
+        </div>
+      </div>
     </div>
 
     <!-- 1. Useful Websites for Students -->
@@ -296,7 +511,7 @@
         <div id="teacherLockArea">
           <div class="form-grid">
             <div class="field">
-              <label for="teacherPassInput">ගුරු මුරපදය (ලේඛන / Papers එකතු කිරීමට)</label>
+              <label for="teacherPassInput">ගුරු මුරපදය (ලේඛන / කාලසටහන් / Cleaning Chart Edit කිරීමට)</label>
               <input id="teacherPassInput" type="password" placeholder="මුරපදය ඇතුළත් කරන්න" />
             </div>
             <div class="field" style="display:flex;align-items:flex-end;">
@@ -347,11 +562,15 @@
       collection,
       addDoc,
       getDocs,
+      doc,
+      getDoc,
+      setDoc,
       query,
       where
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const TEACHER_PASSCODE = "1234";
+    const CLASS_TEACHER_MSG_PASSCODE = "Techer1224";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCjd8TZauFkVn-GRB46MRduNJJ5e47sWC8",
@@ -391,7 +610,496 @@
         : "class-notices.html";
     });
 
-    // Quick links for students (customize URLs here as needed)
+    // Default Timetable & Teacher Data for 6A - 13B (1-5 and 12C, 12D left empty for later entry)
+    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    const DAY_LABELS = {
+      Mon: "සඳුදා",
+      Tue: "අඟහරුවාදා",
+      Wed: "බදාදා",
+      Thu: "බ්‍රහස්පතින්දා",
+      Fri: "සිකුරාදා"
+    };
+
+    const DEFAULT_CLASS_TEACHERS = {
+      "6A": "W.A.S.M.H.Kusumsiri",
+      "6B": "B.A.Nora Niroshmi",
+      "7A": "Basnayaka B.A.S.",
+      "7B": "Fahima",
+      "8A": "E.L.De Silva Silva",
+      "8B": "Perera R.B.J.D",
+      "9A": "Thamara Kumari D.M.",
+      "9B": "Pushpalatha H.A.",
+      "10A": "Chandralatha H.P",
+      "10B": "shironi",
+      "11A": "Priyadarsani DADC",
+      "11B": "Weerasinghe W A.P"
+    };
+
+    function makeEmptyGrid() {
+      const grid = {};
+      for (let p = 1; p <= 8; p++) {
+        grid[p] = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
+      }
+      return grid;
+    }
+
+    const DEFAULT_TIMETABLES = {
+      "6A": {
+        1: { Mon: "PT", Tue: "CiviEd.", Wed: "Geography", Thu: "English", Fri: "Easthetic" },
+        2: { Mon: "Hea.Phy.Ed.", Tue: "English", Wed: "ICT", Thu: "Lib", Fri: "English" },
+        3: { Mon: "ICT", Tue: "Science", Wed: "English", Thu: "Mathematics", Fri: "Science" },
+        4: { Mon: "English", Tue: "Entrepreneurship & Financial Literacy", Wed: "Technology for Life", Thu: "History", Fri: "Hea.Phy.Ed." },
+        5: { Mon: "History", Tue: "Buddhism", Wed: "Mathematics", Thu: "Easthetic", Fri: "Technology for Life" },
+        6: { Mon: "Mathematics", Tue: "Sinhala", Wed: "Optiona", Thu: "", Fri: "Sinhala" },
+        7: { Mon: "Sinhala", Tue: "Mathematics", Wed: "Sinhala", Thu: "Sinhala", Fri: "Mathematics" },
+        8: { Mon: "Science", Tue: "Tamil", Wed: "Science", Thu: "Science", Fri: "Buddhism" }
+      },
+      "6B": {
+        1: { Mon: "Sinhala", Tue: "Entrepreneurship & Financial Literacy", Wed: "Sinhala", Thu: "Sinhala", Fri: "Easthetic" },
+        2: { Mon: "Optiona", Tue: "Sinhala", Wed: "Science", Thu: "ICT", Fri: "Sinhala" },
+        3: { Mon: "Geography", Tue: "Tamil", Wed: "PT", Thu: "Technology for Life", Fri: "English" },
+        4: { Mon: "History", Tue: "English", Wed: "Hea.Phy.Ed.", Thu: "Science", Fri: "Lib" },
+        5: { Mon: "Mathematics", Tue: "Science", Wed: "History", Thu: "Easthetic", Fri: "Mathematics" },
+        6: { Mon: "ICT", Tue: "Technology for Life", Wed: "Buddhism", Thu: "", Fri: "Hea. Phy.Ed." },
+        7: { Mon: "English", Tue: "Mathematics", Wed: "Mathematics", Thu: "Mathematics", Fri: "Buddhism" },
+        8: { Mon: "Science", Tue: "CiviEd.", Wed: "English", Thu: "English", Fri: "Science" }
+      },
+      "7A": {
+        1: { Mon: "P.T.S", Tue: "Mathematics", Wed: "CiviEd.", Thu: "Mathematics", Fri: "CiviEd." },
+        2: { Mon: "Lib", Tue: "History", Wed: "Sinhala", Thu: "P.T.S", Fri: "Science" },
+        3: { Mon: "Sinhala", Tue: "Science", Wed: "Buddhism", Thu: "", Fri: "Sinhala" },
+        4: { Mon: "Tamil", Tue: "English", Wed: "Tamil", Thu: "History", Fri: "Buddhism" },
+        5: { Mon: "Science", Tue: "", Wed: "Science", Thu: "Science", Fri: "Mathematics" },
+        6: { Mon: "Hea.Phy.Ed.", Tue: "Easthetic", Wed: "Easthetic", Thu: "English", Fri: "Geography" },
+        7: { Mon: "Mathematics", Tue: "Sinhala", Wed: "English", Thu: "ICT", Fri: "English" },
+        8: { Mon: "English", Tue: "Geography", Wed: "Mathematics", Thu: "Sinhala", Fri: "Hea.Phy.Ed." }
+      },
+      "7B": {
+        1: { Mon: "Tamil", Tue: "English", Wed: "Science", Thu: "Sinhala", Fri: "" },
+        2: { Mon: "Science", Tue: "CiviEd.", Wed: "Tamil", Thu: "P.T.S", Fri: "English" },
+        3: { Mon: "History", Tue: "Science", Wed: "Buddhism", Thu: "Science", Fri: "Geography" },
+        4: { Mon: "Sinhala", Tue: "Buddhism", Wed: "Mathematics", Thu: "Science", Fri: "Mathematics" },
+        5: { Mon: "English", Tue: "Sinhala", Wed: "Hea.Phy.Ed.", Thu: "Easthetic", Fri: "" },
+        6: { Mon: "Mathematics", Tue: "History", Wed: "Geography", Thu: "Easthetic", Fri: "Sinhala" },
+        7: { Mon: "CiviEd.", Tue: "Sinhala", Wed: "Hea. Phy.Ed.", Thu: "Mathematics", Fri: "English" },
+        8: { Mon: "P.T.S", Tue: "Lib", Wed: "English", Thu: "Mathematics", Fri: "ICT" }
+      },
+      "8A": {
+        1: { Mon: "History", Tue: "Buddhism", Wed: "Mathematics", Thu: "Science", Fri: "Mathematics" },
+        2: { Mon: "English", Tue: "English", Wed: "English", Thu: "English", Fri: "English" },
+        3: { Mon: "Sinhala", Tue: "Hea.Phy.Ed.", Wed: "Science", Thu: "Sinhala", Fri: "Buddhism" },
+        4: { Mon: "Science", Tue: "Mathematics", Wed: "Sinhala", Thu: "Mathematics", Fri: "CiviEd." },
+        5: { Mon: "Mathematics", Tue: "Science", Wed: "ICT", Thu: "Tamil", Fri: "Sinhala" },
+        6: { Mon: "Geography", Tue: "Tamil", Wed: "Geography", Thu: "Hea.Phy.Ed.", Fri: "Science" },
+        7: { Mon: "Easthetic", Tue: "CiviEd.", Wed: "Lib", Thu: "P.T.S", Fri: "Easthetic" },
+        8: { Mon: "P.T.S", Tue: "Sinhala", Wed: "History", Thu: "", Fri: "" }
+      },
+      "8B": {
+        1: { Mon: "Science", Tue: "Science", Wed: "Sinhala", Thu: "Science", Fri: "Sinhala" },
+        2: { Mon: "Sinhala", Tue: "Mathematics", Wed: "Science", Thu: "English", Fri: "Science" },
+        3: { Mon: "English", Tue: "ICT", Wed: "P.T.S", Thu: "Hea. Phy.Ed.", Fri: "English" },
+        4: { Mon: "CiviEd.", Tue: "Tamil", Wed: "", Thu: "Buddhism", Fri: "History" },
+        5: { Mon: "Mathematics", Tue: "Sinhala", Wed: "Mathematics", Thu: "Sinhala", Fri: "Lib" },
+        6: { Mon: "P.T.S", Tue: "Hea.Phy.Ed.", Wed: "CiviEd.", Thu: "Mathematics", Fri: "Mathematics" },
+        7: { Mon: "Easthetic", Tue: "English", Wed: "History", Thu: "Geography", Fri: "Easthetic" },
+        8: { Mon: "Geography", Tue: "Buddhism", Wed: "English", Thu: "Tamil", Fri: "" }
+      },
+      "9A": {
+        1: { Mon: "English", Tue: "Sinhala", Wed: "Buddhism", Thu: "Sinhala", Fri: "History" },
+        2: { Mon: "History", Tue: "Science", Wed: "Sinhala", Thu: "Science", Fri: "Sinhala" },
+        3: { Mon: "Tamil", Tue: "Easthetic", Wed: "Mathematics", Thu: "English", Fri: "CiviEd." },
+        4: { Mon: "Science", Tue: "", Wed: "English", Thu: "English", Fri: "Science" },
+        5: { Mon: "P.T.S", Tue: "Mathematics", Wed: "Easthetic", Thu: "Mathematics", Fri: "ICT" },
+        6: { Mon: "Sinhala", Tue: "Geography", Wed: "Science", Thu: "Lib", Fri: "Tamil" },
+        7: { Mon: "CiviEd.", Tue: "English", Wed: "P.T.S", Thu: "Geography", Fri: "Buddhism" },
+        8: { Mon: "Mathematics", Tue: "Hea.Phy.Ed.", Wed: "", Thu: "Hea.Phy.Ed.", Fri: "Mathematics" }
+      },
+      "9B": {
+        1: { Mon: "Mathematics", Tue: "Mathematics", Wed: "Science", Thu: "CiviEd.", Fri: "English" },
+        2: { Mon: "CiviEd.", Tue: "Science", Wed: "English", Thu: "Science", Fri: "Buddhism" },
+        3: { Mon: "Geography", Tue: "Easthetic", Wed: "Sinhala", Thu: "History", Fri: "P.T.S" },
+        4: { Mon: "English", Tue: "", Wed: "", Thu: "Mathematics", Fri: "Sinhala" },
+        5: { Mon: "Hea.Phy.Ed.", Tue: "History", Wed: "Easthetic", Thu: "English", Fri: "Geography" },
+        6: { Mon: "Science", Tue: "Sinhala", Wed: "Hea.Phy.Ed.", Thu: "ICT", Fri: "Sinhala" },
+        7: { Mon: "Tamil", Tue: "P.T.S", Wed: "Buddhism", Thu: "Tamil", Fri: "Science" },
+        8: { Mon: "Sinhala", Tue: "English", Wed: "Lib", Thu: "Mathematics", Fri: "Mathematics" }
+      },
+      "10A": {
+        1: { Mon: "Sinhala", Tue: "", Wed: "History", Thu: "English", Fri: "Sinhala" },
+        2: { Mon: "English", Tue: "Group 03", Wed: "Mathematics", Thu: "Sinhala", Fri: "Group 02" },
+        3: { Mon: "Mathematics", Tue: "Mathematics", Wed: "Lib", Thu: "Group 01", Fri: "Mathematics" },
+        4: { Mon: "", Tue: "", Wed: "Sinhala", Thu: "Sinhala", Fri: "Sinhala" },
+        5: { Mon: "", Tue: "English", Wed: "Science", Thu: "Science", Fri: "Science" },
+        6: { Mon: "Group 02", Tue: "History", Wed: "Sinhala", Thu: "", Fri: "English" },
+        7: { Mon: "Science", Tue: "Buddhism", Wed: "PT", Thu: "Buddhism", Fri: "Group 03" },
+        8: { Mon: "Group 01", Tue: "Science", Wed: "English", Thu: "Mathematics", Fri: "History" }
+      },
+      "10B": {
+        1: { Mon: "Science", Tue: "Science", Wed: "Mathematics", Thu: "English", Fri: "Group 03" },
+        2: { Mon: "English", Tue: "PT", Wed: "Sinhala", Thu: "Group 02", Fri: "" },
+        3: { Mon: "Buddhism", Tue: "History", Wed: "Mathematics", Thu: "Science", Fri: "Group 01" },
+        4: { Mon: "Sinhala", Tue: "Sinhala", Wed: "History", Thu: "Sinhala", Fri: "" },
+        5: { Mon: "Sinhala", Tue: "English", Wed: "Group 02", Thu: "Mathematics", Fri: "Mathematics" },
+        6: { Mon: "", Tue: "Lib", Wed: "Science", Thu: "", Fri: "" },
+        7: { Mon: "Mathematics", Tue: "English", Wed: "English", Thu: "Group 03", Fri: "Group 01" },
+        8: { Mon: "Science", Tue: "Sinhala", Wed: "Buddhism", Thu: "History", Fri: "" }
+      },
+      "11A": {
+        1: { Mon: "Buddhism", Tue: "Lib", Wed: "Group 02", Thu: "Buddhism", Fri: "Group 03" },
+        2: { Mon: "Mathematics", Tue: "Buddhism", Wed: "", Thu: "English", Fri: "Mathematics" },
+        3: { Mon: "English", Tue: "English", Wed: "English", Thu: "Science", Fri: "Group 01" },
+        4: { Mon: "Sinhala", Tue: "Science", Wed: "Science", Thu: "Group 02", Fri: "" },
+        5: { Mon: "History", Tue: "PT", Wed: "Sinhala", Thu: "Sinhala", Fri: "English" },
+        6: { Mon: "Science", Tue: "History", Wed: "Mathematics", Thu: "Mathematics", Fri: "Science" },
+        7: { Mon: "", Tue: "Sinhala", Wed: "", Thu: "", Fri: "" },
+        8: { Mon: "Group 03", Tue: "Mathematics", Wed: "Group 01", Thu: "History", Fri: "Sinhala" }
+      },
+      "11B": {
+        1: { Mon: "Mathematics", Tue: "Sinhala", Wed: "Group 03", Thu: "Mathematics", Fri: "Group 02" },
+        2: { Mon: "Science", Tue: "Sinhala", Wed: "History", Thu: "Mathematics", Fri: "" },
+        3: { Mon: "PT", Tue: "Buddhism", Wed: "English", Thu: "Sinhala", Fri: "Group 01" },
+        4: { Mon: "Mathematics", Tue: "Group 02", Wed: "", Thu: "", Fri: "" },
+        5: { Mon: "English", Tue: "History", Wed: "History", Thu: "English", Fri: "Sinhala" },
+        6: { Mon: "", Tue: "Buddhism", Wed: "English", Thu: "Science", Fri: "" },
+        7: { Mon: "Science", Tue: "Buddhism", Wed: "Science", Thu: "English", Fri: "Mathematics" },
+        8: { Mon: "Group 03", Tue: "Sinhala", Wed: "Group 01", Thu: "Lib", Fri: "Science" }
+      },
+      "12A": {
+        1: { Mon: "Art/Com-1", Tue: "Art 01", Wed: "Art-02", Thu: "Project", Fri: "Art/Com-1" },
+        2: { Mon: "Art 01", Tue: "Art/Com-1", Wed: "Art 01", Thu: "Art 01", Fri: "GIT" },
+        3: { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" },
+        4: { Mon: "", Tue: "", Wed: "", Thu: "English", Fri: "English" },
+        5: { Mon: "Art-02", Tue: "English", Wed: "Art/Com-1", Thu: "Art/Com-1", Fri: "Art 01" },
+        6: { Mon: "", Tue: "Art-02", Wed: "", Thu: "", Fri: "" },
+        7: { Mon: "English", Tue: "", Wed: "English", Thu: "Art-02", Fri: "Art-02" },
+        8: { Mon: "English", Tue: "Lib", Wed: "GIT", Thu: "", Fri: "" }
+      },
+      "12B": {
+        1: { Mon: "", Tue: "", Wed: "", Thu: "English", Fri: "" },
+        2: { Mon: "Art/Com-1", Tue: "Com 12", Wed: "Com 12", Thu: "Com 12", Fri: "Art/Com-1" },
+        3: { Mon: "English", Tue: "Art/Com -1", Wed: "Account", Thu: "", Fri: "English" },
+        4: { Mon: "English", Tue: "", Wed: "", Thu: "Project", Fri: "GIT" },
+        5: { Mon: "Lib", Tue: "Account", Wed: "", Thu: "Art/Com-1", Fri: "Art/Com-1" },
+        6: { Mon: "Account", Tue: "English", Wed: "", Thu: "", Fri: "" },
+        7: { Mon: "Com 12", Tue: "Account", Wed: "GIT", Thu: "Account", Fri: "Com 12" },
+        8: { Mon: "English", Tue: "", Wed: "", Thu: "", Fri: "" }
+      },
+      "13A": {
+        1: { Mon: "Art/Com 2", Tue: "Art/Com-1", Wed: "English", Thu: "Art/Com-1", Fri: "English" },
+        2: { Mon: "Lib", Tue: "", Wed: "", Thu: "", Fri: "" },
+        3: { Mon: "Art-02", Tue: "Art-02", Wed: "Art/Com -1", Thu: "English", Fri: "Art/Com 2" },
+        4: { Mon: "", Tue: "", Wed: "Lib", Thu: "", Fri: "English" },
+        5: { Mon: "English", Tue: "", Wed: "", Thu: "", Fri: "" },
+        6: { Mon: "Art/Com-1", Tue: "Lib", Wed: "Art-02", Thu: "Art-02", Fri: "Art-02" },
+        7: { Mon: "Art/Com 2", Tue: "Art/Com 2", Wed: "Art/Com 2", Thu: "Art/Com-1", Fri: "Project" },
+        8: { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" }
+      },
+      "13B": {
+        1: { Mon: "Art/Com 2", Tue: "Art/Com-1", Wed: "Account", Thu: "Art/Com-1", Fri: "Account" },
+        2: { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" },
+        3: { Mon: "English", Tue: "Lib", Wed: "Account", Thu: "Art/Com -1", Fri: "Art/Com 2" },
+        4: { Mon: "English", Tue: "English", Wed: "", Thu: "", Fri: "" },
+        5: { Mon: "Lib", Tue: "English", Wed: "English", Thu: "Account", Fri: "Account" },
+        6: { Mon: "Project", Tue: "Lib", Wed: "", Thu: "Art/Com-1", Fri: "" },
+        7: { Mon: "Art/Com 2", Tue: "Art/Com 2", Wed: "Art/Com 2", Thu: "Art/Com -1", Fri: "" },
+        8: { Mon: "English", Tue: "", Wed: "", Thu: "", Fri: "" }
+      }
+    };
+
+    const NOT_ADDED_YET_CLASSES = new Set([
+      "1A", "1B", "2A", "2B", "3A", "3B", "4A", "4B", "5A", "5B", "12C", "12D"
+    ]);
+
+    let currentTimetable = makeEmptyGrid();
+    let currentClassTeacher = DEFAULT_CLASS_TEACHERS[selectedClass] || "";
+    let currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
+
+    function renderTimetableDisplay() {
+      const container = document.getElementById("timetableContainer");
+      const noticeEl = document.getElementById("timetableNotice");
+      const badgeEl = document.getElementById("classTeacherBadge");
+
+      badgeEl.textContent = `පන්ති භාර ගුරු: ${currentClassTeacher || "ඇතුළත් කර නැත"}`;
+
+      const hasAnyCell = Object.values(currentTimetable).some(
+        (row) => DAYS.some((d) => (row[d] || "").trim() !== "")
+      );
+
+      if (NOT_ADDED_YET_CLASSES.has(selectedClass) && !hasAnyCell) {
+        noticeEl.textContent = "මෙම පන්තියේ කාලසටහන තවම ඇතුළත් කර නොමැත (පසුව ඇතුළත් කළ හැක).";
+        container.innerHTML = "";
+        return;
+      }
+
+      noticeEl.textContent = "";
+      let rowsHtml = "";
+      for (let p = 1; p <= 8; p++) {
+        const row = currentTimetable[p] || {};
+        rowsHtml += `
+          <tr>
+            <td class="period-col">${p}</td>
+            ${DAYS.map((d) => `<td>${row[d] || "-"}</td>`).join("")}
+          </tr>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table class="tt-table">
+            <thead>
+              <tr>
+                <th>වාරය</th>
+                <th>සඳුදා</th>
+                <th>අඟහරුවාදා</th>
+                <th>බදාදා</th>
+                <th>බ්‍රහස්පතින්දා</th>
+                <th>සිකුරාදා</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderTimetableEditor() {
+      const container = document.getElementById("timetableContainer");
+      document.getElementById("editClassTeacherInput").value = currentClassTeacher || "";
+
+      let rowsHtml = "";
+      for (let p = 1; p <= 8; p++) {
+        const row = currentTimetable[p] || {};
+        rowsHtml += `
+          <tr>
+            <td class="period-col">${p}</td>
+            ${DAYS.map((d) => `
+              <td>
+                <input
+                  type="text"
+                  class="cell-input"
+                  data-period="${p}"
+                  data-day="${d}"
+                  value="${(row[d] || "").replace(/"/g, "&quot;")}"
+                />
+              </td>
+            `).join("")}
+          </tr>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table class="tt-table">
+            <thead>
+              <tr>
+                <th>වාරය</th>
+                <th>සඳුදා</th>
+                <th>අඟහරුවාදා</th>
+                <th>බදාදා</th>
+                <th>බ්‍රහස්පතින්දා</th>
+                <th>සිකුරාදා</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderCleaningDisplay() {
+      const gridEl = document.getElementById("cleaningDisplayGrid");
+      gridEl.innerHTML = DAYS.map((d) => {
+        const val = (currentCleaning[d] || "").trim();
+        return `
+          <div class="clean-day-card">
+            <div class="clean-day-title">${DAY_LABELS[d]}</div>
+            <div class="clean-day-body ${val ? "" : "muted"}">${val || "තවම ඇතුළත් කර නැත"}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCleaningEditor() {
+      const editGridEl = document.getElementById("cleaningEditGrid");
+      editGridEl.innerHTML = DAYS.map((d) => `
+        <div class="clean-day-card">
+          <div class="clean-day-title">${DAY_LABELS[d]}</div>
+          <textarea data-clean-day="${d}" placeholder="ළමයින්ගේ නම්...">${currentCleaning[d] || ""}</textarea>
+        </div>
+      `).join("");
+    }
+
+    async function loadScheduleAndCleaning() {
+      currentClassTeacher = DEFAULT_CLASS_TEACHERS[selectedClass] || "";
+      currentTimetable = DEFAULT_TIMETABLES[selectedClass]
+        ? JSON.parse(JSON.stringify(DEFAULT_TIMETABLES[selectedClass]))
+        : makeEmptyGrid();
+      currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
+
+      if (!selectedClass) {
+        renderTimetableDisplay();
+        renderCleaningDisplay();
+        return;
+      }
+
+      try {
+        const snap = await getDoc(doc(db, "class_schedules", selectedClass));
+        if (snap.exists()) {
+          const data = snap.data();
+          if (typeof data.classTeacher === "string") {
+            currentClassTeacher = data.classTeacher;
+          }
+          if (data.timetable) {
+            for (let p = 1; p <= 8; p++) {
+              if (data.timetable[p]) {
+                currentTimetable[p] = { ...currentTimetable[p], ...data.timetable[p] };
+              }
+            }
+          }
+          if (data.cleaning) {
+            currentCleaning = { ...currentCleaning, ...data.cleaning };
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      const unlocked = sessionStorage.getItem("teacherUnlocked") === "1";
+      if (unlocked) {
+        renderTimetableEditor();
+        renderCleaningEditor();
+      } else {
+        renderTimetableDisplay();
+        renderCleaningDisplay();
+      }
+    }
+
+    // Message to Class Teacher (Send with Admission No + Techer1224 Viewer)
+    document.getElementById("sendClassMsgBtn").addEventListener("click", async () => {
+      const admissionNo = document.getElementById("classMsgAdmissionNo").value.trim();
+      const sender = document.getElementById("classMsgSender").value.trim();
+      const message = document.getElementById("classMsgText").value.trim();
+      const statusEl = document.getElementById("sendClassMsgStatus");
+
+      if (!admissionNo) {
+        statusEl.classList.add("error");
+        statusEl.textContent = "කරුණාකර ඇතුළත් වීමේ අංකය ඇතුළත් කරන්න.";
+        return;
+      }
+
+      if (!message) {
+        statusEl.classList.add("error");
+        statusEl.textContent = "කරුණාකර පණිවිඩය / අදහස ලියන්න.";
+        return;
+      }
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = "යවමින් පවතී...";
+
+      try {
+        await addDoc(collection(db, "class_teacher_messages"), {
+          className: selectedClass || "General",
+          admissionNo,
+          sender: sender || "නම සඳහන් කර නැත",
+          message,
+          createdAt: new Date().toISOString()
+        });
+        document.getElementById("classMsgAdmissionNo").value = "";
+        document.getElementById("classMsgSender").value = "";
+        document.getElementById("classMsgText").value = "";
+        statusEl.textContent = "ස්තූතියි! ඔබේ පණිවිඩය පන්තිභාර ගුරුතුමිය වෙත යොමු කරන ලදී.";
+
+        if (sessionStorage.getItem("classTeacherMsgUnlocked") === "1") {
+          await loadClassTeacherMessages();
+        }
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
+      }
+    });
+
+    const classMsgViewerPanel = document.getElementById("classMsgViewerPanel");
+    const classMsgAuthBox = document.getElementById("classMsgAuthBox");
+    const classMsgListBox = document.getElementById("classMsgListBox");
+
+    function refreshClassMsgViewerUI() {
+      const unlocked = sessionStorage.getItem("classTeacherMsgUnlocked") === "1";
+      classMsgAuthBox.classList.toggle("hidden", unlocked);
+      classMsgListBox.classList.toggle("hidden", !unlocked);
+      if (unlocked) {
+        loadClassTeacherMessages();
+      }
+    }
+
+    document.getElementById("toggleClassMsgViewerBtn").addEventListener("click", () => {
+      classMsgViewerPanel.classList.toggle("hidden");
+      refreshClassMsgViewerUI();
+    });
+
+    document.getElementById("classMsgUnlockBtn").addEventListener("click", async () => {
+      const pass = document.getElementById("classMsgPassInput").value;
+      const errEl = document.getElementById("classMsgErr");
+      if (pass === CLASS_TEACHER_MSG_PASSCODE) {
+        sessionStorage.setItem("classTeacherMsgUnlocked", "1");
+        document.getElementById("classMsgPassInput").value = "";
+        errEl.textContent = "";
+        refreshClassMsgViewerUI();
+      } else {
+        errEl.textContent = "මුරපදය වැරදියි.";
+      }
+    });
+
+    document.getElementById("classMsgLockBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("classTeacherMsgUnlocked");
+      document.getElementById("classMsgListContainer").innerHTML = "";
+      document.getElementById("classMsgListStatus").textContent = "";
+      refreshClassMsgViewerUI();
+    });
+
+    async function loadClassTeacherMessages() {
+      const listEl = document.getElementById("classMsgListContainer");
+      const statusEl = document.getElementById("classMsgListStatus");
+      statusEl.classList.remove("error");
+      statusEl.textContent = "පණිවිඩ පූරණය වෙමින් පවතී...";
+      listEl.innerHTML = "";
+
+      try {
+        const constraints = [];
+        if (selectedClass) {
+          constraints.push(where("className", "==", selectedClass));
+        }
+        const snap = await getDocs(query(collection(db, "class_teacher_messages"), ...constraints));
+        const items = [];
+        snap.forEach((d) => items.push(d.data()));
+        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+
+        if (items.length === 0) {
+          statusEl.textContent = "මෙම පන්තියට තවම පණිවිඩ ලැබී නැත.";
+          return;
+        }
+
+        statusEl.textContent = `මුළු පණිවිඩ සංඛ්‍යාව: ${items.length}`;
+        listEl.innerHTML = items.map((item) => {
+          const dateStr = item.createdAt
+            ? new Date(item.createdAt).toLocaleString("si-LK")
+            : "";
+          const admText = item.admissionNo ? `ඇතුළත් වීමේ අංකය: ${item.admissionNo}` : "අංකය සඳහන් කර නැත";
+          return `
+            <div class="msg-item">
+              <div class="msg-meta">${admText} | ${item.sender || "නම සඳහන් කර නැත"}${dateStr ? ` • ${dateStr}` : ""}</div>
+              <div class="msg-text">${item.message || ""}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
+      }
+    }
+
+    // Quick links for students
     const QUICK_LINKS = [
       {
         title: "පෙළපොත් (Textbooks)",
@@ -510,16 +1218,32 @@
       }
     }
 
-    // Teacher Lock & Add Resource
+    // Teacher Lock & Edit Panels
     const teacherLockArea = document.getElementById("teacherLockArea");
     const teacherUploadForm = document.getElementById("teacherUploadForm");
     const teacherPassInput = document.getElementById("teacherPassInput");
     const teacherPassError = document.getElementById("teacherPassError");
+    const timetableEditPanel = document.getElementById("timetableEditPanel");
+    const cleaningDisplayGrid = document.getElementById("cleaningDisplayGrid");
+    const cleaningEditGrid = document.getElementById("cleaningEditGrid");
+    const cleaningEditPanel = document.getElementById("cleaningEditPanel");
 
     function updateTeacherUI() {
       const unlocked = sessionStorage.getItem("teacherUnlocked") === "1";
       teacherLockArea.classList.toggle("hidden", unlocked);
       teacherUploadForm.classList.toggle("hidden", !unlocked);
+      timetableEditPanel.classList.toggle("hidden", !unlocked);
+      cleaningDisplayGrid.classList.toggle("hidden", unlocked);
+      cleaningEditGrid.classList.toggle("hidden", !unlocked);
+      cleaningEditPanel.classList.toggle("hidden", !unlocked);
+
+      if (unlocked) {
+        renderTimetableEditor();
+        renderCleaningEditor();
+      } else {
+        renderTimetableDisplay();
+        renderCleaningDisplay();
+      }
     }
 
     document.getElementById("teacherUnlockBtn").addEventListener("click", () => {
@@ -530,6 +1254,78 @@
         updateTeacherUI();
       } else {
         teacherPassError.textContent = "මුරපදය වැරදියි.";
+      }
+    });
+
+    document.getElementById("saveTimetableBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("saveTimetableStatus");
+      if (!selectedClass) {
+        statusEl.classList.add("error");
+        statusEl.textContent = "පන්තිය තෝරා නැත.";
+        return;
+      }
+
+      const updatedGrid = makeEmptyGrid();
+      document.querySelectorAll("input.cell-input").forEach((inp) => {
+        const p = Number(inp.dataset.period);
+        const d = inp.dataset.day;
+        if (updatedGrid[p]) {
+          updatedGrid[p][d] = inp.value.trim();
+        }
+      });
+
+      const teacherName = document.getElementById("editClassTeacherInput").value.trim();
+      statusEl.classList.remove("error");
+      statusEl.textContent = "කාලසටහන Save කරමින් පවතී...";
+
+      try {
+        await setDoc(doc(db, "class_schedules", selectedClass), {
+          className: selectedClass,
+          classTeacher: teacherName,
+          timetable: updatedGrid,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        currentClassTeacher = teacherName;
+        currentTimetable = updatedGrid;
+        statusEl.textContent = "කාලසටහන සාර්ථකව Save කරන ලදී!";
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
+      }
+    });
+
+    document.getElementById("saveCleaningBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("saveCleaningStatus");
+      if (!selectedClass) {
+        statusEl.classList.add("error");
+        statusEl.textContent = "පන්තිය තෝරා නැත.";
+        return;
+      }
+
+      const updatedCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
+      document.querySelectorAll("textarea[data-clean-day]").forEach((ta) => {
+        const d = ta.dataset.cleanDay;
+        updatedCleaning[d] = ta.value.trim();
+      });
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = "Cleaning Chart Save කරමින් පවතී...";
+
+      try {
+        await setDoc(doc(db, "class_schedules", selectedClass), {
+          className: selectedClass,
+          cleaning: updatedCleaning,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        currentCleaning = updatedCleaning;
+        statusEl.textContent = "Cleaning Chart සාර්ථකව Save කරන ලදී!";
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
       }
     });
 
@@ -571,6 +1367,7 @@
     });
 
     updateTeacherUI();
+    loadScheduleAndCleaning();
     loadClassResources();
   </script>
 </body>
