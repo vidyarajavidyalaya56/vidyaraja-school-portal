@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>විද්‍යාරාජ විද්‍යාලය - ගුරු කළමනාකරණය</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Arial, sans-serif;
+      background: #e3ece5;
+      margin: 0;
+      padding: 16px;
+      color: #1f2922;
+    }
+    .container {
+      max-width: 940px;
+      margin: auto;
+      background: #ffffff;
+      padding: 22px 18px;
+      border-radius: 14px;
+      box-shadow: 0 6px 22px rgba(15, 35, 22, 0.12);
+      border: 1px solid #c6d4ca;
+    }
+    .school-header {
+      text-align: center;
+      font-size: 26px;
+      font-weight: bold;
+      color: #0f5257;
+      background: #f2f8f8;
+      padding: 12px;
+      border-radius: 10px;
+      border-bottom: 3px solid #0f5257;
+      margin-bottom: 16px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #dfe7e1;
+    }
+    h1 { margin: 0; font-size: 20px; color: #14532d; }
+    h2 { margin: 0 0 12px 0; font-size: 17px; color: #14532d; }
+    .back-btn {
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      background: #eef4ef;
+      color: #14532d;
+      border: 1px solid #1b5e20;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .section-card {
+      background: #f8fbf9;
+      border: 1px solid #dce5de;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .field { margin-bottom: 10px; }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      color: #14532d;
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 14px;
+      border: 1px solid #b8c7bc;
+      border-radius: 6px;
+      background: #ffffff;
+    }
+    textarea { min-height: 75px; resize: vertical; }
+    .save-btn, .view-btn {
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .save-btn { background: #1b5e20; }
+    .save-btn:hover { background: #144318; }
+    .view-btn { background: #0f5257; }
+    .view-btn:hover { background: #0a3b3f; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid #dce5de;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+    table.sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 13px;
+    }
+    table.sheet-table th,
+    table.sheet-table td {
+      border: 1px solid #d5e0d8;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    table.sheet-table th {
+      background: #1b5e20;
+      color: #ffffff;
+    }
+    table.sheet-table td.adm-col {
+      font-weight: bold;
+      background: #f2f7f3;
+      color: #14532d;
+    }
+    table.sheet-table input.tt-cell {
+      width: 100%;
+      padding: 5px;
+      font-size: 12px;
+      border: 1px solid #9ab3a2;
+      border-radius: 4px;
+      text-align: center;
+    }
+    .clean-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .clean-day-card {
+      background: #ffffff;
+      border: 1px solid #cfe0d4;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .clean-day-title {
+      font-weight: bold;
+      color: #14532d;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+    .msg-item {
+      background: #ffffff;
+      border: 1px solid #cfe0d4;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .msg-meta {
+      font-size: 12px;
+      font-weight: bold;
+      color: #4b5c50;
+      margin-bottom: 4px;
+    }
+    .status {
+      font-size: 13px;
+      font-weight: 600;
+      color: #14532d;
+      margin-top: 8px;
+    }
+    .error { color: #c5221f; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="school-header">විද්‍යාරාජ විද්‍යාලය — ගුරු කළමනාකරණය</div>
+
+    <div class="top-bar">
+      <h1>👩‍🏫 ගුරු පාලන පුවරුව</h1>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="back-btn" id="lockTeacherBtn">Logout / Lock</button>
+        <button type="button" class="back-btn" id="homeBtn">මුල් පිටුවට</button>
+      </div>
+    </div>
+
+    <div id="gateBox" class="section-card">
+      <h2>🔐 ගුරු මුරපදය ඇතුළත් කරන්න</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="gatePassInput">මුරපදය</label>
+          <input id="gatePassInput" type="password" placeholder="මුරපදය" />
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end;">
+          <button type="button" class="view-btn" id="gateUnlockBtn">Unlock කරන්න</button>
+        </div>
+      </div>
+      <div id="gateErr" class="status error"></div>
+    </div>
+
+    <div id="dashboardContent" class="hidden">
+      <!-- Class Selector for Teacher -->
+      <div class="section-card">
+        <div class="form-grid">
+          <div class="field" style="margin-bottom:0;">
+            <label for="teacherClassSelect">කළමනාකරණය කරන පන්තිය තෝරන්න</label>
+            <select id="teacherClassSelect"></select>
+          </div>
+          <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end;">
+            <button type="button" class="save-btn" id="reloadClassDataBtn">පන්ති දත්ත පූරණය කරන්න</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. Admission Number Based Marks Sheet Entry -->
+      <div class="section-card">
+        <h2>📊 විභාග ලකුණු ඇතුළත් කිරීම (ඇතුළත් වීමේ අංකය මගින් Sheet එකට)</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="markExamSelect">වාරය / විභාගය</label>
+            <select id="markExamSelect">
+              <option value="1 වන වාරය">1 වන වාරය</option>
+              <option value="2 වන වාරය">2 වන වාරය</option>
+              <option value="3 වන වාරය">3 වන වාරය</option>
+              <option value="වාර පරීක්ෂණය">වාර පරීක්ෂණය</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="markAdmInput">ඇතුළත් වීමේ අංකය</label>
+            <input id="markAdmInput" type="text" placeholder="උදා: 202101" />
+          </div>
+          <div class="field">
+            <label for="markStudentNameInput">ශිෂ්‍යයාගේ නම (අලුත් නම්)</label>
+            <input id="markStudentNameInput" type="text" placeholder="උදා: කවිඳු පෙරේරා" />
+          </div>
+          <div class="field">
+            <label for="markSubjectSelect">විෂය</label>
+            <select id="markSubjectSelect">
+              <option value="Sinhala">සිංහල (Sinhala)</option>
+              <option value="Mathematics">ගණිතය (Mathematics)</option>
+              <option value="English">ඉංග්‍රීසි (English)</option>
+              <option value="Science">විද්‍යාව (Science)</option>
+              <option value="History">ඉතිහාසය (History)</option>
+              <option value="Buddhism">බුද්ධ ධර්මය (Buddhism)</option>
+              <option value="Geography">භූගෝල විද්‍යාව (Geography)</option>
+              <option value="ICT">ICT</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="markValueInput">ලකුණ (0 - 100)</label>
+            <input id="markValueInput" type="number" min="0" max="100" placeholder="උදා: 78" />
+          </div>
+        </div>
+        <button type="button" class="save-btn" id="saveMarkBtn">Sheet එකට Save කරන්න</button>
+        <div id="saveMarkStatus" class="status"></div>
+
+        <div class="table-wrap">
+          <table class="sheet-table" id="marksSheetTable">
+            <thead>
+              <tr>
+                <th>ඇතුළත් වීමේ අංකය</th>
+                <th>නම</th>
+                <th>සිංහල</th>
+                <th>ගණිතය</th>
+                <th>ඉංග්‍රීසි</th>
+                <th>විද්‍යාව</th>
+                <th>ඉතිහාසය</th>
+                <th>බුද්ධ ධර්මය</th>
+                <th>භූගෝල</th>
+                <th>ICT</th>
+                <th>එකතුව</th>
+              </tr>
+            </thead>
+            <tbody id="marksSheetBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. Timetable & Cleaning Chart Editor -->
+      <div class="section-card">
+        <h2>📅 පන්ති කාලසටහන Edit / Save</h2>
+        <div class="field">
+          <label for="tClassTeacherInput">පන්ති භාර ගුරුතුමා / ගුරුතුමිය</label>
+          <input id="tClassTeacherInput" type="text" placeholder="ගුරුතුමාගේ / ගුරුතුමියගේ නම" />
+        </div>
+        <div id="tTimetableWrap" class="table-wrap"></div>
+        <button type="button" class="save-btn" id="tSaveTimetableBtn" style="margin-top:10px;">කාලසටහන Save කරන්න</button>
+        <div id="tSaveTimetableStatus" class="status"></div>
+
+        <h2 style="margin-top:20px;">🧹 Cleaning Chart Edit / Save</h2>
+        <div id="tCleaningGrid" class="clean-grid"></div>
+        <button type="button" class="save-btn" id="tSaveCleaningBtn" style="margin-top:10px;">Cleaning Chart Save කරන්න</button>
+        <div id="tSaveCleaningStatus" class="status"></div>
+      </div>
+
+      <!-- 3. Add Past / Practice Papers -->
+      <div class="section-card">
+        <h2>📄 නව Paper / Document එකතු කරන්න</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="tResCategory">වර්ගය</label>
+            <select id="tResCategory">
+              <option value="past">පසුගිය වාර ප්‍රශ්න පත්‍රය (Past Paper)</option>
+              <option value="practice">Practice Paper / වැදගත් Document</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tResTerm">වාරය</label>
+            <select id="tResTerm">
+              <option value="1">1 වන වාරය</option>
+              <option value="2">2 වන වාරය</option>
+              <option value="3">3 වන වාරය</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tResTitle">මාතෘකාව</label>
+            <input id="tResTitle" type="text" placeholder="උදා: ගණිතය - 1 වන වාරය" />
+          </div>
+          <div class="field">
+            <label for="tResUrl">Link (URL)</label>
+            <input id="tResUrl" type="url" placeholder="https://..." />
+          </div>
+        </div>
+        <button type="button" class="save-btn" id="tAddResBtn">Save කරන්න</button>
+        <div id="tAddResStatus" class="status"></div>
+      </div>
+
+      <!-- 4. School Vision, Mission, Emblem & Contact -->
+      <div class="section-card">
+        <h2>🏫 පාසලේ දැක්ම, මෙහෙවර, ලාංඡනය සහ සම්බන්ධතා Edit</h2>
+        <div class="field">
+          <label for="tVisionInput">දැක්ම (Vision)</label>
+          <textarea id="tVisionInput"></textarea>
+        </div>
+        <div class="field">
+          <label for="tMissionInput">මෙහෙවර (Mission)</label>
+          <textarea id="tMissionInput"></textarea>
+        </div>
+        <div class="field">
+          <label for="tEmblemInput">ලාංඡනය හා පාසල් විස්තර</label>
+          <textarea id="tEmblemInput"></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="tPhoneInput">දුරකථන අංකය</label>
+            <input id="tPhoneInput" type="text" />
+          </div>
+          <div class="field">
+            <label for="tEmailInput">ඊමේල් ලිපිනය</label>
+            <input id="tEmailInput" type="email" />
+          </div>
+          <div class="field">
+            <label for="tExtraContactInput">අමතර විස්තර / ලිපිනය</label>
+            <input id="tExtraContactInput" type="text" />
+          </div>
+        </div>
+        <button type="button" class="save-btn" id="tSaveSchoolBtn">පාසල් තොරතුරු Save කරන්න</button>
+        <div id="tSaveSchoolStatus" class="status"></div>
+      </div>
+
+      <!-- 5. Private Messages Viewers (Principal1224 & Techer1224) -->
+      <div class="section-card" style="margin-bottom:0;">
+        <h2>🔒 පෞද්ගලික අදහස් හා පණිවිඩ බැලීම</h2>
+        <div class="form-grid">
+          <div class="msg-item">
+            <div class="msg-meta">විදුහල්පතිතුමිය / නියෝජ්‍ය විදුහල්පතිතුමිය අදහස් (Principal1224)</div>
+            <input id="prinPassInput" type="password" placeholder="Principal1224" style="margin-bottom:8px;" />
+            <button type="button" class="view-btn" id="loadPrinFbBtn">අදහස් පෙන්වන්න</button>
+            <div id="prinFbStatus" class="status"></div>
+            <div id="prinFbList"></div>
+          </div>
+
+          <div class="msg-item">
+            <div class="msg-meta">පන්තිභාර ගුරුතුමියගේ පණිවිඩ — ඇතුළත් වීමේ අංකය සමඟ (Techer1224)</div>
+            <input id="ctPassInput" type="password" placeholder="Techer1224" style="margin-bottom:8px;" />
+            <button type="button" class="view-btn" id="loadCtMsgBtn">පණිවිඩ පෙන්වන්න</button>
+            <div id="ctMsgStatus" class="status"></div>
+            <div id="ctMsgList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const TEACHER_PASSCODE = "1234";
+    const PRINCIPAL_PASSCODE = "Principal1224";
+    const CLASS_TEACHER_PASSCODE = "Techer1224";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjd8TZauFkVn-GRB46MRduNJJ5e47sWC8",
+      authDomain: "vidyaraja-school-app.firebaseapp.com",
+      projectId: "vidyaraja-school-app",
+      storageBucket: "vidyaraja-school-app.firebasestorage.app",
+      messagingSenderId: "338243345867",
+      appId: "1:338243345867:web:a6adb16d88e41dca632a4e",
+      measurementId: "G-CY7TK6QJM"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const SUBJECTS = [
+      "Sinhala", "Mathematics", "English", "Science",
+      "History", "Buddhism", "Geography", "ICT"
+    ];
+    const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    const DAY_LABELS = {
+      Mon: "සඳුදා", Tue: "අඟහරුවාදා", Wed: "බදාදා", Thu: "බ්‍රහස්පතින්දා", Fri: "සිකුරාදා"
+    };
+
+    const DEFAULT_CLASS_TEACHERS = {
+      "6A": "W.A.S.M.H.Kusumsiri", "6B": "B.A.Nora Niroshmi",
+      "7A": "Basnayaka B.A.S.", "7B": "Fahima",
+      "8A": "E.L.De Silva Silva", "8B": "Perera R.B.J.D",
+      "9A": "Thamara Kumari D.M.", "9B": "Pushpalatha H.A.",
+      "10A": "Chandralatha H.P", "10B": "shironi",
+      "11A": "Priyadarsani DADC", "11B": "Weerasinghe W A.P"
+    };
+
+    function makeEmptyGrid() {
+      const grid = {};
+      for (let p = 1; p <= 8; p++) grid[p] = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
+      return grid;
+    }
+
+    const gateBox = document.getElementById("gateBox");
+    const dashboardContent = document.getElementById("dashboardContent");
+
+    function syncGate() {
+      const ok = sessionStorage.getItem("teacherUnlocked") === "1";
+      gateBox.classList.toggle("hidden", ok);
+      dashboardContent.classList.toggle("hidden", !ok);
+      if (ok) {
+        loadSchoolInfoForm();
+        loadSelectedClassWorkspace();
+      }
+    }
+
+    document.getElementById("gateUnlockBtn").addEventListener("click", () => {
+      if (document.getElementById("gatePassInput").value === TEACHER_PASSCODE) {
+        sessionStorage.setItem("teacherUnlocked", "1");
+        document.getElementById("gateErr").textContent = "";
+        syncGate();
+      } else {
+        document.getElementById("gateErr").textContent = "මුරපදය වැරදියි.";
+      }
+    });
+
+    document.getElementById("lockTeacherBtn").addEventListener("click", () => {
+      sessionStorage.removeItem("teacherUnlocked");
+      syncGate();
+    });
+
+    document.getElementById("homeBtn").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    const classSelect = document.getElementById("teacherClassSelect");
+    for (let grade = 1; grade <= 13; grade++) {
+      for (const sec of ["A", "B"]) {
+        const cls = `${grade}${sec}`;
+        const opt = document.createElement("option");
+        opt.value = cls;
+        opt.textContent = cls;
+        classSelect.appendChild(opt);
+      }
+      if (grade === 12) {
+        ["12C", "12D"].forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c;
+          opt.textContent = c;
+          classSelect.appendChild(opt);
+        });
+      }
+    }
+    classSelect.value = "6A";
+
+    let currentTimetable = makeEmptyGrid();
+    let currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
+    let currentStudentsMap = {}; // admissionNo -> { admissionNo, name, subjects: { [exam]: { [subj]: score } } }
+
+    function renderTimetableEditor() {
+      const wrap = document.getElementById("tTimetableWrap");
+      let rows = "";
+      for (let p = 1; p <= 8; p++) {
+        const r = currentTimetable[p] || {};
+        rows += `<tr><td class="adm-col">${p}</td>${DAYS.map((d) => `
+          <td><input class="tt-cell" data-p="${p}" data-d="${d}" value="${(r[d] || "").replace(/"/g, "&quot;")}" /></td>
+        `).join("")}</tr>`;
+      }
+      wrap.innerHTML = `<table class="sheet-table"><thead><tr><th>වාරය</th><th>සඳුදා</th><th>අඟහරුවාදා</th><th>බදාදා</th><th>බ්‍රහස්පතින්දා</th><th>සිකුරාදා</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function renderCleaningEditor() {
+      document.getElementById("tCleaningGrid").innerHTML = DAYS.map((d) => `
+        <div class="clean-day-card">
+          <div class="clean-day-title">${DAY_LABELS[d]}</div>
+          <textarea data-cd="${d}">${currentCleaning[d] || ""}</textarea>
+        </div>
+      `).join("");
+    }
+
+    function renderMarksSheet() {
+      const exam = document.getElementById("markExamSelect").value;
+      const tbody = document.getElementById("marksSheetBody");
+      const list = Object.values(currentStudentsMap).sort((a, b) =>
+        String(a.admissionNo).localeCompare(String(b.admissionNo))
+      );
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="11">මෙම පන්තියට ලකුණු තවම ඇතුළත් කර නැත.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((st) => {
+        const examMarks = (st.exams && st.exams[exam]) || {};
+        let total = 0;
+        const cells = SUBJECTS.map((sub) => {
+          const val = examMarks[sub];
+          const num = Number(val);
+          if (val !== undefined && val !== "" && !Number.isNaN(num)) total += num;
+          return `<td>${val !== undefined && val !== "" ? val : "-"}</td>`;
+        }).join("");
+        return `<tr>
+          <td class="adm-col">${st.admissionNo}</td>
+          <td>${st.name || "-"}</td>
+          ${cells}
+          <td><strong>${total}</strong></td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function loadSelectedClassWorkspace() {
+      const cls = classSelect.value;
+      currentTimetable = makeEmptyGrid();
+      currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
+      document.getElementById("tClassTeacherInput").value = DEFAULT_CLASS_TEACHERS[cls] || "";
+
+      try {
+        const schedSnap = await getDoc(doc(db, "class_schedules", cls));
+        if (schedSnap.exists()) {
+          const d = schedSnap.data();
+          if (typeof d.classTeacher === "string") document.getElementById("tClassTeacherInput").value = d.classTeacher;
+          if (d.timetable) {
+            for (let p = 1; p <= 8; p++) {
+              if (d.timetable[p]) currentTimetable[p] = { ...currentTimetable[p], ...d.timetable[p] };
+            }
+          }
+          if (d.cleaning) currentCleaning = { ...currentCleaning, ...d.cleaning };
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      currentStudentsMap = {};
+      try {
+        const mSnap = await getDocs(query(collection(db, "class_marks_sheet"), where("className", "==", cls)));
+        mSnap.forEach((docSnap) => {
+          const item = docSnap.data();
+          if (item.admissionNo) currentStudentsMap[item.admissionNo] = item;
+        });
+      } catch (err) {
+        console.error(err);
+      }
+
+      renderTimetableEditor();
+      renderCleaningEditor();
+      renderMarksSheet();
+    }
+
+    document.getElementById("reloadClassDataBtn").addEventListener("click", loadSelectedClassWorkspace);
+    classSelect.addEventListener("change", loadSelectedClassWorkspace);
+    document.getElementById("markExamSelect").addEventListener("change", renderMarksSheet);
+
+    document.getElementById("saveMarkBtn").addEventListener("click", async () => {
+      const cls = classSelect.value;
+      const exam = document.getElementById("markExamSelect").value;
+      const adm = document.getElementById("markAdmInput").value.trim();
+      const name = document.getElementById("markStudentNameInput").value.trim();
+      const subj = document.getElementById("markSubjectSelect").value;
+      const rawScore = document.getElementById("markValueInput").value.trim();
+      const statusEl = document.getElementById("saveMarkStatus");
+
+      if (!adm || rawScore === "") {
+        statusEl.classList.add("error");
+        statusEl.textContent = "කරුණාකර ඇතුළත් වීමේ අංකය සහ ලකුණ ඇතුළත් කරන්න.";
+        return;
+      }
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = "Save කරමින් පවතී...";
+
+      const existing = currentStudentsMap[adm] || {
+        className: cls,
+        admissionNo: adm,
+        name: name || "",
+        exams: {}
+      };
+      if (name) existing.name = name;
+      if (!existing.exams) existing.exams = {};
+      if (!existing.exams[exam]) existing.exams[exam] = {};
+      existing.exams[exam][subj] = Number(rawScore);
+
+      try {
+        await setDoc(doc(db, "class_marks_sheet", `${cls}_${adm}`), {
+          ...existing,
+          className: cls,
+          admissionNo: adm,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        currentStudentsMap[adm] = existing;
+        document.getElementById("markValueInput").value = "";
+        statusEl.textContent = `ඇතුළත් වීමේ අංකය ${adm} සඳහා ${subj} ලකුණ Save විය!`;
+        renderMarksSheet();
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
+      }
+    });
+
+    document.getElementById("tSaveTimetableBtn").addEventListener("click", async () => {
+      const cls = classSelect.value;
+      const grid = makeEmptyGrid();
+      document.querySelectorAll("input.tt-cell").forEach((inp) => {
+        grid[Number(inp.dataset.p)][inp.dataset.d] = inp.value.trim();
+      });
+      const statusEl = document.getElementById("tSaveTimetableStatus");
+      statusEl.textContent = "Save කරමින් පවතී...";
+      try {
+        await setDoc(doc(db, "class_schedules", cls), {
+          className: cls,
+          classTeacher: document.getElementById("tClassTeacherInput").value.trim(),
+          timetable: grid,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        currentTimetable = grid;
+        statusEl.textContent = "කාලසටහන Save කරන ලදී!";
+      } catch (err) {
+        statusEl.textContent = `දෝෂයක්: ${err.message}`;
+      }
+    });
+
+    document.getElementById("tSaveCleaningBtn").addEventListener("click", async () => {
+      const cls = classSelect.value;
+      const cleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
+      document.querySelectorAll("textarea[data-cd]").forEach((ta) => {
+        cleaning[ta.dataset.cd] = ta.value.trim();
+      });
+      const statusEl = document.getElementById("tSaveCleaningStatus");
+      statusEl.textContent = "Save කරමින් පවතී...";
+      try {
+        await setDoc(doc(db, "class_schedules", cls), {
+          className: cls,
+          cleaning,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        currentCleaning = cleaning;
+        statusEl.textContent = "Cleaning Chart Save කරන ලදී!";
+      } catch (err) {
+        statusEl.textContent = `දෝෂයක්: ${err.message}`;
+      }
+    });
+
+    document.getElementById("tAddResBtn").addEventListener("click", async () => {
+      const cls = classSelect.value;
+      const category = document.getElementById("tResCategory").value;
+      const term = document.getElementById("tResTerm").value;
+      const title = document.getElementById("tResTitle").value.trim();
+      const url = document.getElementById("tResUrl").value.trim();
+      const statusEl = document.getElementById("tAddResStatus");
+
+      if (!title || !url) {
+        statusEl.textContent = "මාතෘකාව සහ Link ඇතුළත් කරන්න.";
+        return;
+      }
+      statusEl.textContent = "Save කරමින් පවතී...";
+      try {
+        await addDoc(collection(db, "class_resources"), {
+          className: cls,
+          category,
+          term: category === "past" ? term : null,
+          title,
+          url,
+          createdAt: new Date().toISOString()
+        });
+        document.getElementById("tResTitle").value = "";
+        document.getElementById("tResUrl").value = "";
+        statusEl.textContent = "Save කරන ලදී!";
+      } catch (err) {
+        statusEl.textContent = `දෝෂයක්: ${err.message}`;
+      }
+    });
+
+    async function loadSchoolInfoForm() {
+      try {
+        const snap = await getDoc(doc(db, "school_info", "main"));
+        if (snap.exists()) {
+          const d = snap.data();
+          document.getElementById("tVisionInput").value = d.vision || "";
+          document.getElementById("tMissionInput").value = d.mission || "";
+          document.getElementById("tEmblemInput").value = d.emblem || "";
+          document.getElementById("tPhoneInput").value = d.phone || "0452231143";
+          document.getElementById("tEmailInput").value = d.email || "principalbtgmv@gmail.com";
+          document.getElementById("tExtraContactInput").value = d.extraContact || "";
+        } else {
+          document.getElementById("tPhoneInput").value = "0452231143";
+          document.getElementById("tEmailInput").value = "principalbtgmv@gmail.com";
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    document.getElementById("tSaveSchoolBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("tSaveSchoolStatus");
+      statusEl.textContent = "Save කරමින් පවතී...";
+      try {
+        await setDoc(doc(db, "school_info", "main"), {
+          vision: document.getElementById("tVisionInput").value.trim(),
+          mission: document.getElementById("tMissionInput").value.trim(),
+          emblem: document.getElementById("tEmblemInput").value.trim(),
+          phone: document.getElementById("tPhoneInput").value.trim(),
+          email: document.getElementById("tEmailInput").value.trim(),
+          extraContact: document.getElementById("tExtraContactInput").value.trim(),
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        statusEl.textContent = "පාසල් තොරතුරු Save කරන ලදී!";
+      } catch (err) {
+        statusEl.textContent = `දෝෂයක්: ${err.message}`;
+      }
+    });
+
+    document.getElementById("loadPrinFbBtn").addEventListener("click", async () => {
+      const pass = document.getElementById("prinPassInput").value;
+      const statusEl = document.getElementById("prinFbStatus");
+      const listEl = document.getElementById("prinFbList");
+      if (pass !== PRINCIPAL_PASSCODE) {
+        statusEl.textContent = "මුරපදය වැරදියි.";
+        listEl.innerHTML = "";
+        return;
+      }
+      statusEl.textContent = "පූරණය වෙමින් පවතී...";
+      const snap = await getDocs(collection(db, "parent_feedback"));
+      const items = [];
+      snap.forEach((d) => items.push(d.data()));
+      items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      statusEl.textContent = `අදහස් ${items.length}ක් ඇත.`;
+      listEl.innerHTML = items.map((i) => `<div class="msg-item"><div class="msg-meta">${i.sender || "-"}</div><div>${i.message}</div></div>`).join("");
+    });
+
+    document.getElementById("loadCtMsgBtn").addEventListener("click", async () => {
+      const pass = document.getElementById("ctPassInput").value;
+      const cls = classSelect.value;
+      const statusEl = document.getElementById("ctMsgStatus");
+      const listEl = document.getElementById("ctMsgList");
+      if (pass !== CLASS_TEACHER_PASSCODE) {
+        statusEl.textContent = "මුරපදය වැරදියි.";
+        listEl.innerHTML = "";
+        return;
+      }
+      statusEl.textContent = "පූරණය වෙමින් පවතී...";
+      const snap = await getDocs(query(collection(db, "class_teacher_messages"), where("className", "==", cls)));
+      const items = [];
+      snap.forEach((d) => items.push(d.data()));
+      items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      statusEl.textContent = `${cls} පන්තියේ පණිවිඩ ${items.length}ක් ඇත.`;
+      listEl.innerHTML = items.map((i) => `<div class="msg-item"><div class="msg-meta">ඇතුළත් වීමේ අංකය: ${i.admissionNo || "-"} | ${i.sender || "-"}</div><div>${i.message}</div></div>`).join("");
+    });
+
+    syncGate();
+  </script>
+</body>
+</html>
