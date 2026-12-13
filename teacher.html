@@ -92,7 +92,7 @@
       gap: 10px;
       margin-top: 10px;
     }
-    .save-btn, .view-btn, .pdf-btn, .sec-btn {
+    .save-btn, .view-btn, .pdf-btn, .next-btn {
       padding: 10px 16px;
       font-family: inherit;
       font-size: 14px;
@@ -108,8 +108,8 @@
     .view-btn:hover { background: #0a3b3f; }
     .pdf-btn { background: #7c2d12; }
     .pdf-btn:hover { background: #5c200b; }
-    .sec-btn { background: #374151; }
-    .sec-btn:hover { background: #1f2937; }
+    .next-btn { background: #1d4ed8; }
+    .next-btn:hover { background: #1e40af; }
 
     .sheet-banner {
       background: #eef6f0;
@@ -121,12 +121,19 @@
       font-weight: bold;
       color: #14532d;
     }
-    .add-student-box {
+    .quick-entry-box {
       background: #ffffff;
-      border: 1px dashed #9ab3a2;
-      border-radius: 8px;
-      padding: 12px;
+      border: 1.5px solid #9ab3a2;
+      border-radius: 10px;
+      padding: 14px;
       margin-top: 12px;
+    }
+    .auto-badge {
+      font-size: 12px;
+      color: #0f5257;
+      font-weight: bold;
+      margin-top: 4px;
+      min-height: 16px;
     }
 
     .table-wrap {
@@ -286,23 +293,31 @@
           වර්ෂය: 2026 | වාරය: 1 වන වාරය | පන්තිය: 6A | විෂය: -
         </div>
 
-        <!-- Add Student Row to Sheet -->
-        <div class="add-student-box no-print">
-          <div style="font-size:13px;font-weight:bold;color:#14532d;margin-bottom:8px;">
-            ➕ ශිෂ්‍යයෙක් Sheet එකට එක් කරන්න (ඇතුළත් වීමේ අංකය හා නම)
+        <!-- Step-by-step Admission No -> Auto Name -> Mark Box -> Next Add -->
+        <div class="quick-entry-box no-print">
+          <div style="font-size:14px;font-weight:bold;color:#14532d;margin-bottom:10px;">
+            ✍️ ශිෂ්‍යයාගේ ලකුණ ඇතුළත් කිරීම
           </div>
+
           <div class="form-grid">
-            <div class="field" style="margin-bottom:0;">
-              <label for="newStudentAdm">ඇතුළත් වීමේ අංකය</label>
-              <input id="newStudentAdm" type="text" placeholder="උදා: 2026001" />
+            <div class="field">
+              <label for="entryAdmInput">1. ඇතුළත් වීමේ අංකය (Type කරන්න)</label>
+              <input id="entryAdmInput" type="text" placeholder="උදා: 2026001" autocomplete="off" />
+              <div id="admLookupStatus" class="auto-badge"></div>
             </div>
-            <div class="field" style="margin-bottom:0;">
-              <label for="newStudentName">ශිෂ්‍යයාගේ නම</label>
-              <input id="newStudentName" type="text" placeholder="උදා: සඳුනි පෙරේරා" />
+            <div class="field">
+              <label for="entryNameInput">2. ශිෂ්‍යයාගේ නම (පරණ sheet එකෙන් Auto එයි / අලුත් නම් ලියන්න)</label>
+              <input id="entryNameInput" type="text" placeholder="ශිෂ්‍යයාගේ නම" />
             </div>
-            <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end;">
-              <button type="button" class="sec-btn" id="addStudentToSheetBtn" style="width:100%;">Sheet එකට එක් කරන්න</button>
-            </div>
+          </div>
+
+          <div class="field" style="max-width:260px;">
+            <label for="entryMarkInput">3. ලකුණ ඇතුළත් කරන්න</label>
+            <input id="entryMarkInput" type="text" placeholder="උදා: 82 හෝ ab" />
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="next-btn" id="nextAddMarkBtn">➕ ඊළඟට ඇඩ් කරමු</button>
           </div>
         </div>
 
@@ -322,7 +337,7 @@
         </div>
 
         <div class="btn-row no-print">
-          <button type="button" class="save-btn" id="saveSubjectMarksBtn">💾 ලකුණු Save කරන්න</button>
+          <button type="button" class="save-btn" id="saveSubjectMarksBtn">💾 සියලු ලකුණු Save කරන්න</button>
           <button type="button" class="pdf-btn" id="downloadMarksPdfBtn">📄 PDF Download කරන්න</button>
           <button type="button" class="view-btn" id="reloadClassDataBtn">🔄 දත්ත නැවත පූරණය</button>
         </div>
@@ -480,7 +495,6 @@
       "11A": "Priyadarsani DADC", "11B": "Weerasinghe W A.P"
     };
 
-    // Subjects per class / grade
     const PRIMARY_SUBJECTS = [
       "සිංහල භාෂාව හා සාහිත්‍යය",
       "ගණිතය",
@@ -585,6 +599,10 @@
     const termSelect = document.getElementById("markTermSelect");
     const classSelect = document.getElementById("teacherClassSelect");
     const subjectSelect = document.getElementById("markSubjectSelect");
+    const entryAdmInput = document.getElementById("entryAdmInput");
+    const entryNameInput = document.getElementById("entryNameInput");
+    const entryMarkInput = document.getElementById("entryMarkInput");
+    const admLookupStatus = document.getElementById("admLookupStatus");
 
     for (let grade = 1; grade <= 13; grade++) {
       for (const sec of ["A", "B"]) {
@@ -623,8 +641,61 @@
 
     let currentTimetable = makeEmptyGrid();
     let currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
-    // studentsByAdm: { [admissionNo]: { admissionNo, name, scores: { [subject]: value } } }
+    // Current selection sheet: { [admissionNo]: { admissionNo, name, scores: { [subject]: value } } }
     let studentsByAdm = {};
+    // Directory across past sheets/terms/years for auto-filling student names by admissionNo
+    let nameDirectoryByAdm = {};
+
+    function indexNamesFromStudentsMap(mapObj) {
+      if (!mapObj || typeof mapObj !== "object") return;
+      Object.values(mapObj).forEach((st) => {
+        if (st && st.admissionNo && st.name && String(st.name).trim()) {
+          nameDirectoryByAdm[String(st.admissionNo).trim()] = String(st.name).trim();
+        }
+      });
+    }
+
+    async function buildNameDirectoryForClass(cls) {
+      nameDirectoryByAdm = {};
+      indexNamesFromStudentsMap(studentsByAdm);
+      try {
+        const snap = await getDocs(
+          query(collection(db, "class_marks_sheet"), where("className", "==", cls))
+        );
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (d && d.students) indexNamesFromStudentsMap(d.students);
+        });
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Auto-fill student name when Admission No is typed
+    entryAdmInput.addEventListener("input", () => {
+      const adm = entryAdmInput.value.trim();
+      if (!adm) {
+        admLookupStatus.textContent = "";
+        return;
+      }
+
+      const currentRow = studentsByAdm[adm];
+      const knownName = (currentRow && currentRow.name) || nameDirectoryByAdm[adm] || "";
+
+      if (knownName) {
+        entryNameInput.value = knownName;
+        const subj = subjectSelect.value;
+        const existingScore = currentRow && currentRow.scores ? currentRow.scores[subj] : undefined;
+        if (existingScore !== undefined && existingScore !== "") {
+          entryMarkInput.value = existingScore;
+          admLookupStatus.textContent = `✔ නම හමුවිය (${knownName}) • දැනට ලකුණ: ${existingScore}`;
+        } else {
+          admLookupStatus.textContent = `✔ පරණ සීට් එකෙන් නම හමුවිය: ${knownName}`;
+        }
+      } else {
+        admLookupStatus.textContent = "අලුත් ඇතුළත් වීමේ අංකයකි — නම ඇතුළත් කරන්න";
+      }
+    });
 
     function updateBannerAndHeader() {
       const y = yearSelect.value;
@@ -648,7 +719,7 @@
         tbody.innerHTML = `
           <tr>
             <td colspan="4" style="padding:14px;color:#5b6b60;">
-              මෙම පන්තියට ශිෂ්‍යයින් තවම Sheet එකට එක් කර නැත. ඉහත "ශිෂ්‍යයෙක් Sheet එකට එක් කරන්න" කොටසින් ඇතුළත් වීමේ අංකය සහ නම එක් කරන්න.
+              තවම ලකුණු ඇතුළත් කර නැත. ඉහත ඇතුළත් වීමේ අංකය සහ ලකුණ දමා "ඊළඟට ඇඩ් කරමු" ඔබන්න.
             </td>
           </tr>
         `;
@@ -676,28 +747,59 @@
       }).join("");
     }
 
-    document.getElementById("addStudentToSheetBtn").addEventListener("click", () => {
-      const adm = document.getElementById("newStudentAdm").value.trim();
-      const name = document.getElementById("newStudentName").value.trim();
+    // Add current student's mark to sheet and move ready for next student
+    document.getElementById("nextAddMarkBtn").addEventListener("click", () => {
+      const adm = entryAdmInput.value.trim();
+      const name = entryNameInput.value.trim() || nameDirectoryByAdm[adm] || "";
+      const rawMark = entryMarkInput.value.trim();
+      const subj = subjectSelect.value;
       const statusEl = document.getElementById("marksSheetStatus");
 
-      if (!adm || !name) {
+      if (!adm) {
         statusEl.classList.add("error");
-        statusEl.textContent = "කරුණාකර ඇතුළත් වීමේ අංකය සහ ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න.";
+        statusEl.textContent = "කරුණාකර ඇතුළත් වීමේ අංකය ඇතුළත් කරන්න.";
+        entryAdmInput.focus();
+        return;
+      }
+      if (rawMark === "") {
+        statusEl.classList.add("error");
+        statusEl.textContent = "කරුණාකර ශිෂ්‍යයාගේ ලකුණ ඇතුළත් කරන්න.";
+        entryMarkInput.focus();
         return;
       }
 
-      statusEl.classList.remove("error");
+      const num = Number(rawMark);
+      const parsedScore = Number.isNaN(num) ? rawMark : num;
+
       if (!studentsByAdm[adm]) {
         studentsByAdm[adm] = { admissionNo: adm, name, scores: {} };
       } else {
-        studentsByAdm[adm].name = name;
+        if (name) studentsByAdm[adm].name = name;
+        if (!studentsByAdm[adm].scores) studentsByAdm[adm].scores = {};
+      }
+      studentsByAdm[adm].scores[subj] = parsedScore;
+
+      if (name) {
+        nameDirectoryByAdm[adm] = name;
       }
 
-      document.getElementById("newStudentAdm").value = "";
-      document.getElementById("newStudentName").value = "";
-      statusEl.textContent = `ඇතුළත් වීමේ අංකය ${adm} (${name}) Sheet එකට එක් කරන ලදී. ලකුණ ඇතුළත් කර "ලකුණු Save කරන්න" ඔබන්න.`;
       renderMarksEntryTable();
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = `✔ ${adm} (${name || "නම රහිත"}) — ${subj} ලකුණ: ${parsedScore} Sheet එකට එක් විය. ඊළඟ ළමයාගේ අංකය ඇතුළත් කරන්න.`;
+
+      entryAdmInput.value = "";
+      entryNameInput.value = "";
+      entryMarkInput.value = "";
+      admLookupStatus.textContent = "";
+      entryAdmInput.focus();
+    });
+
+    entryMarkInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("nextAddMarkBtn").click();
+      }
     });
 
     document.getElementById("saveSubjectMarksBtn").addEventListener("click", async () => {
@@ -740,6 +842,7 @@
           updatedAt: new Date().toISOString()
         }, { merge: true });
 
+        indexNamesFromStudentsMap(studentsByAdm);
         statusEl.textContent = `✅ ${y} වර්ෂයේ ${t}, ${c} පන්තියේ "${subj}" විෂයට ලකුණු සාර්ථකව Save විය!`;
       } catch (err) {
         console.error(err);
@@ -749,7 +852,6 @@
     });
 
     document.getElementById("downloadMarksPdfBtn").addEventListener("click", () => {
-      // Sync current typed inputs into display values before printing to PDF
       document.querySelectorAll("input.mark-cell").forEach((inp) => {
         inp.setAttribute("value", inp.value);
       });
@@ -790,6 +892,7 @@
       } catch (err) {
         console.error(err);
       }
+      indexNamesFromStudentsMap(studentsByAdm);
       renderMarksEntryTable();
     }
 
@@ -820,6 +923,7 @@
       renderTimetableEditor();
       renderCleaningEditor();
       await loadMarksForSelection();
+      await buildNameDirectoryForClass(cls);
     }
 
     document.getElementById("reloadClassDataBtn").addEventListener("click", loadSelectedClassWorkspace);
