@@ -14,7 +14,7 @@
       color: #1f2922;
     }
     .container {
-      max-width: 940px;
+      max-width: 960px;
       margin: auto;
       background: #ffffff;
       padding: 22px 18px;
@@ -65,7 +65,7 @@
     }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
     }
     .field { margin-bottom: 10px; }
@@ -86,7 +86,13 @@
       background: #ffffff;
     }
     textarea { min-height: 75px; resize: vertical; }
-    .save-btn, .view-btn {
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .save-btn, .view-btn, .pdf-btn, .sec-btn {
       padding: 10px 16px;
       font-family: inherit;
       font-size: 14px;
@@ -100,6 +106,28 @@
     .save-btn:hover { background: #144318; }
     .view-btn { background: #0f5257; }
     .view-btn:hover { background: #0a3b3f; }
+    .pdf-btn { background: #7c2d12; }
+    .pdf-btn:hover { background: #5c200b; }
+    .sec-btn { background: #374151; }
+    .sec-btn:hover { background: #1f2937; }
+
+    .sheet-banner {
+      background: #eef6f0;
+      border: 1px solid #b9d4c0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #14532d;
+    }
+    .add-student-box {
+      background: #ffffff;
+      border: 1px dashed #9ab3a2;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 12px;
+    }
 
     .table-wrap {
       overflow-x: auto;
@@ -111,7 +139,7 @@
     table.sheet-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 680px;
+      min-width: 620px;
       font-size: 13px;
     }
     table.sheet-table th,
@@ -128,6 +156,16 @@
       font-weight: bold;
       background: #f2f7f3;
       color: #14532d;
+      white-space: nowrap;
+    }
+    table.sheet-table input.mark-cell {
+      width: 95px;
+      padding: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      border: 1px solid #7fa089;
+      border-radius: 5px;
+      text-align: center;
     }
     table.sheet-table input.tt-cell {
       width: 100%;
@@ -175,6 +213,14 @@
     }
     .error { color: #c5221f; }
     .hidden { display: none; }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .container { box-shadow: none; border: none; max-width: 100%; }
+      .top-bar, .no-print { display: none !important; }
+      .section-card.print-target { border: none; background: #ffffff; padding: 0; }
+      table.sheet-table input.mark-cell { border: none; background: transparent; font-weight: bold; }
+    }
   </style>
 </head>
 <body>
@@ -204,85 +250,87 @@
     </div>
 
     <div id="dashboardContent" class="hidden">
-      <!-- Class Selector for Teacher -->
-      <div class="section-card">
-        <div class="form-grid">
-          <div class="field" style="margin-bottom:0;">
-            <label for="teacherClassSelect">කළමනාකරණය කරන පන්තිය තෝරන්න</label>
-            <select id="teacherClassSelect"></select>
-          </div>
-          <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end;">
-            <button type="button" class="save-btn" id="reloadClassDataBtn">පන්ති දත්ත පූරණය කරන්න</button>
-          </div>
-        </div>
-      </div>
+      <!-- 1. Year, Term, Class & Subject Marks Sheet -->
+      <div class="section-card print-target" id="marksSectionCard">
+        <h2>📊 විභාග ලකුණු Sheet එක (වර්ෂය • වාරය • පන්තිය • විෂය)</h2>
 
-      <!-- 1. Admission Number Based Marks Sheet Entry -->
-      <div class="section-card">
-        <h2>📊 විභාග ලකුණු ඇතුළත් කිරීම (ඇතුළත් වීමේ අංකය මගින් Sheet එකට)</h2>
-        <div class="form-grid">
+        <div class="form-grid no-print">
           <div class="field">
-            <label for="markExamSelect">වාරය / විභාගය</label>
-            <select id="markExamSelect">
+            <label for="markYearSelect">වර්ෂය (Year)</label>
+            <select id="markYearSelect">
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+              <option value="2025">2025</option>
+              <option value="2028">2028</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="markTermSelect">වාරය (Term)</label>
+            <select id="markTermSelect">
               <option value="1 වන වාරය">1 වන වාරය</option>
               <option value="2 වන වාරය">2 වන වාරය</option>
               <option value="3 වන වාරය">3 වන වාරය</option>
-              <option value="වාර පරීක්ෂණය">වාර පරීක්ෂණය</option>
             </select>
           </div>
           <div class="field">
-            <label for="markAdmInput">ඇතුළත් වීමේ අංකය</label>
-            <input id="markAdmInput" type="text" placeholder="උදා: 202101" />
+            <label for="teacherClassSelect">පන්තිය (Class)</label>
+            <select id="teacherClassSelect"></select>
           </div>
           <div class="field">
-            <label for="markStudentNameInput">ශිෂ්‍යයාගේ නම (අලුත් නම්)</label>
-            <input id="markStudentNameInput" type="text" placeholder="උදා: කවිඳු පෙරේරා" />
-          </div>
-          <div class="field">
-            <label for="markSubjectSelect">විෂය</label>
-            <select id="markSubjectSelect">
-              <option value="Sinhala">සිංහල (Sinhala)</option>
-              <option value="Mathematics">ගණිතය (Mathematics)</option>
-              <option value="English">ඉංග්‍රීසි (English)</option>
-              <option value="Science">විද්‍යාව (Science)</option>
-              <option value="History">ඉතිහාසය (History)</option>
-              <option value="Buddhism">බුද්ධ ධර්මය (Buddhism)</option>
-              <option value="Geography">භූගෝල විද්‍යාව (Geography)</option>
-              <option value="ICT">ICT</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="markValueInput">ලකුණ (0 - 100)</label>
-            <input id="markValueInput" type="number" min="0" max="100" placeholder="උදා: 78" />
+            <label for="markSubjectSelect">විෂය (Subject)</label>
+            <select id="markSubjectSelect"></select>
           </div>
         </div>
-        <button type="button" class="save-btn" id="saveMarkBtn">Sheet එකට Save කරන්න</button>
-        <div id="saveMarkStatus" class="status"></div>
 
+        <div id="sheetMetaBanner" class="sheet-banner">
+          වර්ෂය: 2026 | වාරය: 1 වන වාරය | පන්තිය: 6A | විෂය: -
+        </div>
+
+        <!-- Add Student Row to Sheet -->
+        <div class="add-student-box no-print">
+          <div style="font-size:13px;font-weight:bold;color:#14532d;margin-bottom:8px;">
+            ➕ ශිෂ්‍යයෙක් Sheet එකට එක් කරන්න (ඇතුළත් වීමේ අංකය හා නම)
+          </div>
+          <div class="form-grid">
+            <div class="field" style="margin-bottom:0;">
+              <label for="newStudentAdm">ඇතුළත් වීමේ අංකය</label>
+              <input id="newStudentAdm" type="text" placeholder="උදා: 2026001" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="newStudentName">ශිෂ්‍යයාගේ නම</label>
+              <input id="newStudentName" type="text" placeholder="උදා: සඳුනි පෙරේරා" />
+            </div>
+            <div class="field" style="margin-bottom:0;display:flex;align-items:flex-end;">
+              <button type="button" class="sec-btn" id="addStudentToSheetBtn" style="width:100%;">Sheet එකට එක් කරන්න</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Marks Table -->
         <div class="table-wrap">
-          <table class="sheet-table" id="marksSheetTable">
+          <table class="sheet-table" id="marksEntryTable">
             <thead>
               <tr>
+                <th>අංකය</th>
                 <th>ඇතුළත් වීමේ අංකය</th>
-                <th>නම</th>
-                <th>සිංහල</th>
-                <th>ගණිතය</th>
-                <th>ඉංග්‍රීසි</th>
-                <th>විද්‍යාව</th>
-                <th>ඉතිහාසය</th>
-                <th>බුද්ධ ධර්මය</th>
-                <th>භූගෝල</th>
-                <th>ICT</th>
-                <th>එකතුව</th>
+                <th>ශිෂ්‍යයාගේ නම</th>
+                <th id="sheetSubjectTh">ලකුණ</th>
               </tr>
             </thead>
-            <tbody id="marksSheetBody"></tbody>
+            <tbody id="marksEntryBody"></tbody>
           </table>
         </div>
+
+        <div class="btn-row no-print">
+          <button type="button" class="save-btn" id="saveSubjectMarksBtn">💾 ලකුණු Save කරන්න</button>
+          <button type="button" class="pdf-btn" id="downloadMarksPdfBtn">📄 PDF Download කරන්න</button>
+          <button type="button" class="view-btn" id="reloadClassDataBtn">🔄 දත්ත නැවත පූරණය</button>
+        </div>
+        <div id="marksSheetStatus" class="status"></div>
       </div>
 
       <!-- 2. Timetable & Cleaning Chart Editor -->
-      <div class="section-card">
+      <div class="section-card no-print">
         <h2>📅 පන්ති කාලසටහන Edit / Save</h2>
         <div class="field">
           <label for="tClassTeacherInput">පන්ති භාර ගුරුතුමා / ගුරුතුමිය</label>
@@ -299,7 +347,7 @@
       </div>
 
       <!-- 3. Add Past / Practice Papers -->
-      <div class="section-card">
+      <div class="section-card no-print">
         <h2>📄 නව Paper / Document එකතු කරන්න</h2>
         <div class="form-grid">
           <div class="field">
@@ -331,7 +379,7 @@
       </div>
 
       <!-- 4. School Vision, Mission, Emblem & Contact -->
-      <div class="section-card">
+      <div class="section-card no-print">
         <h2>🏫 පාසලේ දැක්ම, මෙහෙවර, ලාංඡනය සහ සම්බන්ධතා Edit</h2>
         <div class="field">
           <label for="tVisionInput">දැක්ම (Vision)</label>
@@ -364,7 +412,7 @@
       </div>
 
       <!-- 5. Private Messages Viewers (Principal1224 & Techer1224) -->
-      <div class="section-card" style="margin-bottom:0;">
+      <div class="section-card no-print" style="margin-bottom:0;">
         <h2>🔒 පෞද්ගලික අදහස් හා පණිවිඩ බැලීම</h2>
         <div class="form-grid">
           <div class="msg-item">
@@ -418,10 +466,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const SUBJECTS = [
-      "Sinhala", "Mathematics", "English", "Science",
-      "History", "Buddhism", "Geography", "ICT"
-    ];
     const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
     const DAY_LABELS = {
       Mon: "සඳුදා", Tue: "අඟහරුවාදා", Wed: "බදාදා", Thu: "බ්‍රහස්පතින්දා", Fri: "සිකුරාදා"
@@ -435,6 +479,68 @@
       "10A": "Chandralatha H.P", "10B": "shironi",
       "11A": "Priyadarsani DADC", "11B": "Weerasinghe W A.P"
     };
+
+    // Subjects per class / grade
+    const PRIMARY_SUBJECTS = [
+      "සිංහල භාෂාව හා සාහිත්‍යය",
+      "ගණිතය",
+      "පරිසරය ආශ්‍රිත ක්‍රියාකාරකම්",
+      "ඉංග්‍රීසි භාෂාව",
+      "බුද්ධ ධර්මය",
+      "කතෝලික / ක්‍රිස්තියානි ධර්මය",
+      "ඉස්ලාම් ධර්මය",
+      "හින්දු ධර්මය"
+    ];
+
+    const JUNIOR_SUBJECTS = [
+      "සිංහල (Sinhala)",
+      "ගණිතය (Mathematics)",
+      "ඉංග්‍රීසි (English)",
+      "විද්‍යාව (Science)",
+      "ඉතිහාසය (History)",
+      "බුද්ධ ධර්මය (Buddhism)",
+      "භූගෝල විද්‍යාව (Geography)",
+      "පුරවැසි අධ්‍යාපනය (CiviEd.)",
+      "දෙමළ (Tamil)",
+      "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය (Hea.Phy.Ed.)",
+      "ප්‍රායෝගික හා තාක්ෂණික කුසලතා (PTS / Tech for Life)",
+      "ව්‍යවසායකත්වය හා මූල්‍ය සාක්ෂරතාව",
+      "ICT",
+      "සෞන්දර්ය (Easthetic)"
+    ];
+
+    const OL_SUBJECTS = [
+      "සිංහල (Sinhala)",
+      "ගණිතය (Mathematics)",
+      "ඉංග්‍රීසි (English)",
+      "විද්‍යාව (Science)",
+      "ඉතිහාසය (History)",
+      "බුද්ධ ධර්මය (Buddhism)",
+      "Group 01",
+      "Group 02",
+      "Group 03"
+    ];
+
+    const AL_SUBJECTS = [
+      "Art 01",
+      "Art-02",
+      "Art/Com-1",
+      "Art/Com 2",
+      "Com 12",
+      "Account",
+      "GIT",
+      "English",
+      "Project"
+    ];
+
+    function getSubjectsForClass(cls) {
+      const match = String(cls || "").match(/^(\d+)/);
+      const grade = match ? Number(match[1]) : 6;
+      if (grade <= 5) return PRIMARY_SUBJECTS;
+      if (grade <= 9) return JUNIOR_SUBJECTS;
+      if (grade <= 11) return OL_SUBJECTS;
+      return AL_SUBJECTS;
+    }
 
     function makeEmptyGrid() {
       const grid = {};
@@ -450,6 +556,7 @@
       gateBox.classList.toggle("hidden", ok);
       dashboardContent.classList.toggle("hidden", !ok);
       if (ok) {
+        populateSubjectDropdown();
         loadSchoolInfoForm();
         loadSelectedClassWorkspace();
       }
@@ -474,7 +581,11 @@
       window.location.href = "index.html";
     });
 
+    const yearSelect = document.getElementById("markYearSelect");
+    const termSelect = document.getElementById("markTermSelect");
     const classSelect = document.getElementById("teacherClassSelect");
+    const subjectSelect = document.getElementById("markSubjectSelect");
+
     for (let grade = 1; grade <= 13; grade++) {
       for (const sec of ["A", "B"]) {
         const cls = `${grade}${sec}`;
@@ -494,9 +605,156 @@
     }
     classSelect.value = "6A";
 
+    function populateSubjectDropdown() {
+      const cls = classSelect.value;
+      const subs = getSubjectsForClass(cls);
+      const prevVal = subjectSelect.value;
+      subjectSelect.innerHTML = subs
+        .map((s) => `<option value="${s.replace(/"/g, "&quot;")}">${s}</option>`)
+        .join("");
+      if (subs.includes(prevVal)) {
+        subjectSelect.value = prevVal;
+      }
+    }
+
+    function getRecordKey() {
+      return `${yearSelect.value}_${termSelect.value}_${classSelect.value}`;
+    }
+
     let currentTimetable = makeEmptyGrid();
     let currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
-    let currentStudentsMap = {}; // admissionNo -> { admissionNo, name, subjects: { [exam]: { [subj]: score } } }
+    // studentsByAdm: { [admissionNo]: { admissionNo, name, scores: { [subject]: value } } }
+    let studentsByAdm = {};
+
+    function updateBannerAndHeader() {
+      const y = yearSelect.value;
+      const t = termSelect.value;
+      const c = classSelect.value;
+      const s = subjectSelect.value || "-";
+      document.getElementById("sheetMetaBanner").textContent =
+        `වර්ෂය: ${y} | වාරය: ${t} | පන්තිය: ${c} | විෂය: ${s}`;
+      document.getElementById("sheetSubjectTh").textContent = `ලකුණ (${s})`;
+    }
+
+    function renderMarksEntryTable() {
+      updateBannerAndHeader();
+      const subj = subjectSelect.value;
+      const tbody = document.getElementById("marksEntryBody");
+      const list = Object.values(studentsByAdm).sort((a, b) =>
+        String(a.admissionNo).localeCompare(String(b.admissionNo), undefined, { numeric: true })
+      );
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" style="padding:14px;color:#5b6b60;">
+              මෙම පන්තියට ශිෂ්‍යයින් තවම Sheet එකට එක් කර නැත. ඉහත "ශිෂ්‍යයෙක් Sheet එකට එක් කරන්න" කොටසින් ඇතුළත් වීමේ අංකය සහ නම එක් කරන්න.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map((st, idx) => {
+        const val = (st.scores && st.scores[subj] !== undefined) ? st.scores[subj] : "";
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="adm-col">${st.admissionNo}</td>
+            <td style="text-align:left;">${st.name || "-"}</td>
+            <td>
+              <input
+                type="text"
+                class="mark-cell"
+                data-adm="${String(st.admissionNo).replace(/"/g, "&quot;")}"
+                value="${String(val).replace(/"/g, "&quot;")}"
+                placeholder="ලකුණ"
+              />
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("addStudentToSheetBtn").addEventListener("click", () => {
+      const adm = document.getElementById("newStudentAdm").value.trim();
+      const name = document.getElementById("newStudentName").value.trim();
+      const statusEl = document.getElementById("marksSheetStatus");
+
+      if (!adm || !name) {
+        statusEl.classList.add("error");
+        statusEl.textContent = "කරුණාකර ඇතුළත් වීමේ අංකය සහ ශිෂ්‍යයාගේ නම ඇතුළත් කරන්න.";
+        return;
+      }
+
+      statusEl.classList.remove("error");
+      if (!studentsByAdm[adm]) {
+        studentsByAdm[adm] = { admissionNo: adm, name, scores: {} };
+      } else {
+        studentsByAdm[adm].name = name;
+      }
+
+      document.getElementById("newStudentAdm").value = "";
+      document.getElementById("newStudentName").value = "";
+      statusEl.textContent = `ඇතුළත් වීමේ අංකය ${adm} (${name}) Sheet එකට එක් කරන ලදී. ලකුණ ඇතුළත් කර "ලකුණු Save කරන්න" ඔබන්න.`;
+      renderMarksEntryTable();
+    });
+
+    document.getElementById("saveSubjectMarksBtn").addEventListener("click", async () => {
+      const y = yearSelect.value;
+      const t = termSelect.value;
+      const c = classSelect.value;
+      const subj = subjectSelect.value;
+      const statusEl = document.getElementById("marksSheetStatus");
+
+      if (!subj) {
+        statusEl.classList.add("error");
+        statusEl.textContent = "කරුණාකර විෂය තෝරන්න.";
+        return;
+      }
+
+      document.querySelectorAll("input.mark-cell").forEach((inp) => {
+        const adm = inp.dataset.adm;
+        const raw = inp.value.trim();
+        if (!studentsByAdm[adm]) {
+          studentsByAdm[adm] = { admissionNo: adm, name: "", scores: {} };
+        }
+        if (!studentsByAdm[adm].scores) studentsByAdm[adm].scores = {};
+        if (raw === "") {
+          delete studentsByAdm[adm].scores[subj];
+        } else {
+          const num = Number(raw);
+          studentsByAdm[adm].scores[subj] = Number.isNaN(num) ? raw : num;
+        }
+      });
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = `${y} • ${t} • ${c} — ${subj} ලකුණු Save කරමින් පවතී...`;
+
+      try {
+        await setDoc(doc(db, "class_marks_sheet", getRecordKey()), {
+          year: y,
+          term: t,
+          className: c,
+          students: studentsByAdm,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        statusEl.textContent = `✅ ${y} වර්ෂයේ ${t}, ${c} පන්තියේ "${subj}" විෂයට ලකුණු සාර්ථකව Save විය!`;
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
+      }
+    });
+
+    document.getElementById("downloadMarksPdfBtn").addEventListener("click", () => {
+      // Sync current typed inputs into display values before printing to PDF
+      document.querySelectorAll("input.mark-cell").forEach((inp) => {
+        inp.setAttribute("value", inp.value);
+      });
+      window.print();
+    });
 
     function renderTimetableEditor() {
       const wrap = document.getElementById("tTimetableWrap");
@@ -519,38 +777,26 @@
       `).join("");
     }
 
-    function renderMarksSheet() {
-      const exam = document.getElementById("markExamSelect").value;
-      const tbody = document.getElementById("marksSheetBody");
-      const list = Object.values(currentStudentsMap).sort((a, b) =>
-        String(a.admissionNo).localeCompare(String(b.admissionNo))
-      );
-
-      if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="11">මෙම පන්තියට ලකුණු තවම ඇතුළත් කර නැත.</td></tr>`;
-        return;
+    async function loadMarksForSelection() {
+      studentsByAdm = {};
+      try {
+        const snap = await getDoc(doc(db, "class_marks_sheet", getRecordKey()));
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.students && typeof data.students === "object") {
+            studentsByAdm = data.students;
+          }
+        }
+      } catch (err) {
+        console.error(err);
       }
-
-      tbody.innerHTML = list.map((st) => {
-        const examMarks = (st.exams && st.exams[exam]) || {};
-        let total = 0;
-        const cells = SUBJECTS.map((sub) => {
-          const val = examMarks[sub];
-          const num = Number(val);
-          if (val !== undefined && val !== "" && !Number.isNaN(num)) total += num;
-          return `<td>${val !== undefined && val !== "" ? val : "-"}</td>`;
-        }).join("");
-        return `<tr>
-          <td class="adm-col">${st.admissionNo}</td>
-          <td>${st.name || "-"}</td>
-          ${cells}
-          <td><strong>${total}</strong></td>
-        </tr>`;
-      }).join("");
+      renderMarksEntryTable();
     }
 
     async function loadSelectedClassWorkspace() {
       const cls = classSelect.value;
+      populateSubjectDropdown();
+
       currentTimetable = makeEmptyGrid();
       currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
       document.getElementById("tClassTeacherInput").value = DEFAULT_CLASS_TEACHERS[cls] || "";
@@ -571,73 +817,16 @@
         console.error(err);
       }
 
-      currentStudentsMap = {};
-      try {
-        const mSnap = await getDocs(query(collection(db, "class_marks_sheet"), where("className", "==", cls)));
-        mSnap.forEach((docSnap) => {
-          const item = docSnap.data();
-          if (item.admissionNo) currentStudentsMap[item.admissionNo] = item;
-        });
-      } catch (err) {
-        console.error(err);
-      }
-
       renderTimetableEditor();
       renderCleaningEditor();
-      renderMarksSheet();
+      await loadMarksForSelection();
     }
 
     document.getElementById("reloadClassDataBtn").addEventListener("click", loadSelectedClassWorkspace);
     classSelect.addEventListener("change", loadSelectedClassWorkspace);
-    document.getElementById("markExamSelect").addEventListener("change", renderMarksSheet);
-
-    document.getElementById("saveMarkBtn").addEventListener("click", async () => {
-      const cls = classSelect.value;
-      const exam = document.getElementById("markExamSelect").value;
-      const adm = document.getElementById("markAdmInput").value.trim();
-      const name = document.getElementById("markStudentNameInput").value.trim();
-      const subj = document.getElementById("markSubjectSelect").value;
-      const rawScore = document.getElementById("markValueInput").value.trim();
-      const statusEl = document.getElementById("saveMarkStatus");
-
-      if (!adm || rawScore === "") {
-        statusEl.classList.add("error");
-        statusEl.textContent = "කරුණාකර ඇතුළත් වීමේ අංකය සහ ලකුණ ඇතුළත් කරන්න.";
-        return;
-      }
-
-      statusEl.classList.remove("error");
-      statusEl.textContent = "Save කරමින් පවතී...";
-
-      const existing = currentStudentsMap[adm] || {
-        className: cls,
-        admissionNo: adm,
-        name: name || "",
-        exams: {}
-      };
-      if (name) existing.name = name;
-      if (!existing.exams) existing.exams = {};
-      if (!existing.exams[exam]) existing.exams[exam] = {};
-      existing.exams[exam][subj] = Number(rawScore);
-
-      try {
-        await setDoc(doc(db, "class_marks_sheet", `${cls}_${adm}`), {
-          ...existing,
-          className: cls,
-          admissionNo: adm,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-
-        currentStudentsMap[adm] = existing;
-        document.getElementById("markValueInput").value = "";
-        statusEl.textContent = `ඇතුළත් වීමේ අංකය ${adm} සඳහා ${subj} ලකුණ Save විය!`;
-        renderMarksSheet();
-      } catch (err) {
-        console.error(err);
-        statusEl.classList.add("error");
-        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
-      }
-    });
+    yearSelect.addEventListener("change", loadMarksForSelection);
+    termSelect.addEventListener("change", loadMarksForSelection);
+    subjectSelect.addEventListener("change", renderMarksEntryTable);
 
     document.getElementById("tSaveTimetableBtn").addEventListener("click", async () => {
       const cls = classSelect.value;
