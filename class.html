@@ -111,7 +111,6 @@
       margin-bottom: 12px;
     }
 
-    /* Timetable Table */
     .table-wrap {
       overflow-x: auto;
       background: #ffffff;
@@ -142,16 +141,7 @@
       color: #14532d;
       white-space: nowrap;
     }
-    table.tt-table input.cell-input {
-      width: 100%;
-      padding: 6px;
-      font-size: 12px;
-      border: 1px solid #9ab3a2;
-      border-radius: 4px;
-      text-align: center;
-    }
 
-    /* Cleaning Chart Grid */
     .clean-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -177,18 +167,7 @@
       color: #263229;
       line-height: 1.5;
     }
-    .clean-day-card textarea {
-      width: 100%;
-      min-height: 75px;
-      font-family: inherit;
-      font-size: 12px;
-      padding: 6px;
-      border: 1px solid #9ab3a2;
-      border-radius: 6px;
-      margin-top: 4px;
-    }
 
-    /* Quick Links */
     .links-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -228,7 +207,6 @@
       color: #0f5257;
     }
 
-    /* Term Tabs for Past Papers */
     .term-tabs {
       display: flex;
       gap: 8px;
@@ -290,13 +268,28 @@
     }
     .dl-btn:hover { background: #0a3b3f; }
 
-    /* Class Teacher Message Box */
     .msg-box {
       background: #ffffff;
       border: 1px solid #cfe0d4;
       border-radius: 10px;
       padding: 14px;
-      margin-bottom: 12px;
+    }
+    .field { margin-bottom: 10px; }
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 4px;
+      color: #14532d;
+    }
+    input {
+      width: 100%;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 14px;
+      border: 1px solid #b8c7bc;
+      border-radius: 6px;
+      background: #ffffff;
     }
     textarea.msg-textarea {
       width: 100%;
@@ -308,6 +301,23 @@
       border-radius: 8px;
       resize: vertical;
     }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .save-btn {
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #1b5e20;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .save-btn:hover { background: #144818; }
     .privacy-note {
       margin-top: 10px;
       font-size: 13px;
@@ -318,67 +328,6 @@
       border-radius: 6px;
       padding: 8px 10px;
     }
-    .msg-item {
-      background: #f8fbf9;
-      border: 1px solid #cfe0d4;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-    .msg-meta {
-      font-size: 12px;
-      color: #4b5c50;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .msg-text {
-      white-space: pre-line;
-      font-size: 14px;
-      color: #1f2922;
-    }
-
-    /* Teacher Upload Box */
-    .teacher-box {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px dashed #c6d4ca;
-    }
-    .field { margin-bottom: 10px; }
-    label {
-      display: block;
-      font-weight: 700;
-      font-size: 13px;
-      margin-bottom: 4px;
-      color: #14532d;
-    }
-    input, select {
-      width: 100%;
-      padding: 9px 11px;
-      font-family: inherit;
-      font-size: 14px;
-      border: 1px solid #b8c7bc;
-      border-radius: 6px;
-      background: #ffffff;
-    }
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-    }
-    .save-btn, .view-btn {
-      padding: 10px 16px;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-    .save-btn { background: #1b5e20; }
-    .save-btn:hover { background: #144818; }
-    .view-btn { background: #0f5257; }
-    .view-btn:hover { background: #0a3b3f; }
     .status {
       font-size: 13px;
       color: #4b5c50;
@@ -390,7 +339,6 @@
       font-style: italic;
     }
     .error { color: #c5221f; }
-    .hidden { display: none; }
   </style>
 </head>
 <body>
@@ -401,7 +349,6 @@
       <button type="button" class="back-btn" id="backBtn">පන්ති වෙනස් කරන්න</button>
     </div>
 
-    <!-- Main Class Actions -->
     <div class="menu-grid">
       <button type="button" class="menu-btn marks-btn" id="marksBtn">වාර විභාග ලකුණු</button>
       <button type="button" class="menu-btn notices-btn" id="noticesBtn">නිවේදන</button>
@@ -413,35 +360,17 @@
       <div id="classTeacherBadge" class="teacher-badge">පන්ති භාර ගුරු: -</div>
       <div id="timetableNotice" class="status"></div>
       <div id="timetableContainer"></div>
-
-      <div id="timetableEditPanel" class="teacher-box hidden">
-        <div class="field">
-          <label for="editClassTeacherInput">පන්ති භාර ගුරුතුමා / ගුරුතුමිය</label>
-          <input id="editClassTeacherInput" type="text" placeholder="ගුරුතුමාගේ / ගුරුතුමියගේ නම" />
-        </div>
-        <button type="button" class="save-btn" id="saveTimetableBtn">කාලසටහන Save කරන්න</button>
-        <div id="saveTimetableStatus" class="status"></div>
-      </div>
     </div>
 
     <!-- Cleaning Chart -->
     <div class="section-card">
       <h2>🧹 පිරිසිදු කිරීමේ කාලසටහන (Cleaning Chart)</h2>
       <div id="cleaningDisplayGrid" class="clean-grid"></div>
-      <div id="cleaningEditGrid" class="clean-grid hidden"></div>
-      <div id="cleaningEditPanel" class="teacher-box hidden">
-        <button type="button" class="save-btn" id="saveCleaningBtn">Cleaning Chart Save කරන්න</button>
-        <div id="saveCleaningStatus" class="status"></div>
-      </div>
     </div>
 
     <!-- Message to Class Teacher -->
     <div class="section-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-        <h2 style="margin:0;">✉️ පන්තිභාර ගුරුතුමියට පණිවිඩයක්</h2>
-        <button type="button" class="view-btn" id="toggleClassMsgViewerBtn">පණිවිඩ බලන්න (මුරපදයෙන්)</button>
-      </div>
-
+      <h2>✉️ පන්තිභාර ගුරුතුමියට පණිවිඩයක්</h2>
       <div class="msg-box">
         <div class="form-grid">
           <div class="field">
@@ -463,33 +392,15 @@
         </div>
         <div id="sendClassMsgStatus" class="status"></div>
       </div>
-
-      <div id="classMsgViewerPanel" class="msg-box hidden" style="margin-bottom:0;background:#f4f8f5;">
-        <div id="classMsgAuthBox">
-          <label for="classMsgPassInput">ගුරු මුරපදය (පණිවිඩ බැලීමට)</label>
-          <input id="classMsgPassInput" type="password" placeholder="මුරපදය ඇතුළත් කරන්න" />
-          <button type="button" class="view-btn" id="classMsgUnlockBtn" style="margin-top:8px;">පණිවිඩ පෙන්වන්න</button>
-          <div id="classMsgErr" class="status error"></div>
-        </div>
-
-        <div id="classMsgListBox" class="hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <div style="font-weight:700;color:#14532d;font-size:14px;">📥 මෙම පන්තියට ලැබී ඇති පණිවිඩ</div>
-            <button type="button" class="back-btn" id="classMsgLockBtn">Lock කරන්න</button>
-          </div>
-          <div id="classMsgListStatus" class="status"></div>
-          <div id="classMsgListContainer"></div>
-        </div>
-      </div>
     </div>
 
-    <!-- 1. Useful Websites for Students -->
+    <!-- Useful Websites -->
     <div class="section-card">
       <h2>📚 වැදගත් වෙබ් අඩවි (Textbooks, e-Thaksalawa සහ අනෙකුත්)</h2>
       <div id="quickLinksGrid" class="links-grid"></div>
     </div>
 
-    <!-- 2. Past Term Papers (Filtered by Class & Split into 3 Terms) -->
+    <!-- Past Term Papers -->
     <div class="section-card">
       <h2 id="pastPapersHeading">📝 පසුගිය වාර විභාග ප්‍රශ්න පත්‍ර</h2>
       <div class="term-tabs">
@@ -501,57 +412,11 @@
       <div id="pastPapersList" class="resource-list"></div>
     </div>
 
-    <!-- 3. Practice Papers & Important Documents (Download + Teacher Add) -->
-    <div class="section-card">
+    <!-- Practice Papers & Important Documents -->
+    <div class="section-card" style="margin-bottom:0;">
       <h2>📄 Practice Papers සහ වැදගත් ලේඛන</h2>
       <div id="practiceStatus" class="status">ලේඛන පූරණය වෙමින් පවතී...</div>
       <div id="practiceList" class="resource-list"></div>
-
-      <div class="teacher-box">
-        <div id="teacherLockArea">
-          <div class="form-grid">
-            <div class="field">
-              <label for="teacherPassInput">ගුරු මුරපදය (ලේඛන / කාලසටහන් / Cleaning Chart Edit කිරීමට)</label>
-              <input id="teacherPassInput" type="password" placeholder="මුරපදය ඇතුළත් කරන්න" />
-            </div>
-            <div class="field" style="display:flex;align-items:flex-end;">
-              <button type="button" class="save-btn" id="teacherUnlockBtn">Unlock කරන්න</button>
-            </div>
-          </div>
-          <div id="teacherPassError" class="status error"></div>
-        </div>
-
-        <div id="teacherUploadForm" class="hidden">
-          <h2 style="font-size:15px;margin-bottom:10px;">➕ නව Paper / Document එකතු කරන්න (ගුරු)</h2>
-          <div class="form-grid">
-            <div class="field">
-              <label for="resCategory">වර්ගය</label>
-              <select id="resCategory">
-                <option value="past">පසුගිය වාර ප්‍රශ්න පත්‍රය (Past Paper)</option>
-                <option value="practice">Practice Paper / වැදගත් Document</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="resTerm">වාරය (Past Paper නම්)</label>
-              <select id="resTerm">
-                <option value="1">1 වන වාරය</option>
-                <option value="2">2 වන වාරය</option>
-                <option value="3">3 වන වාරය</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="resTitle">මාතෘකාව / විෂය</label>
-              <input id="resTitle" type="text" placeholder="උදා: ගණිතය - Practice Paper 01" />
-            </div>
-            <div class="field">
-              <label for="resUrl">Download / View Link (URL)</label>
-              <input id="resUrl" type="url" placeholder="https://..." />
-            </div>
-          </div>
-          <button type="button" class="save-btn" id="addResourceBtn">Save කරන්න</button>
-          <div id="addResStatus" class="status"></div>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -564,13 +429,9 @@
       getDocs,
       doc,
       getDoc,
-      setDoc,
       query,
       where
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const TEACHER_PASSCODE = "1234";
-    const CLASS_TEACHER_MSG_PASSCODE = "Techer1224";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCjd8TZauFkVn-GRB46MRduNJJ5e47sWC8",
@@ -610,7 +471,6 @@
         : "class-notices.html";
     });
 
-    // Default Timetable & Teacher Data for 6A - 13B (1-5 and 12C, 12D left empty for later entry)
     const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
     const DAY_LABELS = {
       Mon: "සඳුදා",
@@ -810,23 +670,18 @@
       "1A", "1B", "2A", "2B", "3A", "3B", "4A", "4B", "5A", "5B", "12C", "12D"
     ]);
 
-    let currentTimetable = makeEmptyGrid();
-    let currentClassTeacher = DEFAULT_CLASS_TEACHERS[selectedClass] || "";
-    let currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
-
-    function renderTimetableDisplay() {
+    function renderTimetable(classTeacher, timetable) {
       const container = document.getElementById("timetableContainer");
       const noticeEl = document.getElementById("timetableNotice");
-      const badgeEl = document.getElementById("classTeacherBadge");
+      document.getElementById("classTeacherBadge").textContent =
+        `පන්ති භාර ගුරු: ${classTeacher || "ඇතුළත් කර නැත"}`;
 
-      badgeEl.textContent = `පන්ති භාර ගුරු: ${currentClassTeacher || "ඇතුළත් කර නැත"}`;
-
-      const hasAnyCell = Object.values(currentTimetable).some(
+      const hasAnyCell = Object.values(timetable).some(
         (row) => DAYS.some((d) => (row[d] || "").trim() !== "")
       );
 
       if (NOT_ADDED_YET_CLASSES.has(selectedClass) && !hasAnyCell) {
-        noticeEl.textContent = "මෙම පන්තියේ කාලසටහන තවම ඇතුළත් කර නොමැත (පසුව ඇතුළත් කළ හැක).";
+        noticeEl.textContent = "මෙම පන්තියේ කාලසටහන තවම ඇතුළත් කර නොමැත.";
         container.innerHTML = "";
         return;
       }
@@ -834,7 +689,7 @@
       noticeEl.textContent = "";
       let rowsHtml = "";
       for (let p = 1; p <= 8; p++) {
-        const row = currentTimetable[p] || {};
+        const row = timetable[p] || {};
         rowsHtml += `
           <tr>
             <td class="period-col">${p}</td>
@@ -862,54 +717,10 @@
       `;
     }
 
-    function renderTimetableEditor() {
-      const container = document.getElementById("timetableContainer");
-      document.getElementById("editClassTeacherInput").value = currentClassTeacher || "";
-
-      let rowsHtml = "";
-      for (let p = 1; p <= 8; p++) {
-        const row = currentTimetable[p] || {};
-        rowsHtml += `
-          <tr>
-            <td class="period-col">${p}</td>
-            ${DAYS.map((d) => `
-              <td>
-                <input
-                  type="text"
-                  class="cell-input"
-                  data-period="${p}"
-                  data-day="${d}"
-                  value="${(row[d] || "").replace(/"/g, "&quot;")}"
-                />
-              </td>
-            `).join("")}
-          </tr>
-        `;
-      }
-
-      container.innerHTML = `
-        <div class="table-wrap">
-          <table class="tt-table">
-            <thead>
-              <tr>
-                <th>වාරය</th>
-                <th>සඳුදා</th>
-                <th>අඟහරුවාදා</th>
-                <th>බදාදා</th>
-                <th>බ්‍රහස්පතින්දා</th>
-                <th>සිකුරාදා</th>
-              </tr>
-            </thead>
-            <tbody>${rowsHtml}</tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    function renderCleaningDisplay() {
+    function renderCleaning(cleaning) {
       const gridEl = document.getElementById("cleaningDisplayGrid");
       gridEl.innerHTML = DAYS.map((d) => {
-        const val = (currentCleaning[d] || "").trim();
+        const val = (cleaning[d] || "").trim();
         return `
           <div class="clean-day-card">
             <div class="clean-day-title">${DAY_LABELS[d]}</div>
@@ -919,62 +730,35 @@
       }).join("");
     }
 
-    function renderCleaningEditor() {
-      const editGridEl = document.getElementById("cleaningEditGrid");
-      editGridEl.innerHTML = DAYS.map((d) => `
-        <div class="clean-day-card">
-          <div class="clean-day-title">${DAY_LABELS[d]}</div>
-          <textarea data-clean-day="${d}" placeholder="ළමයින්ගේ නම්...">${currentCleaning[d] || ""}</textarea>
-        </div>
-      `).join("");
-    }
-
     async function loadScheduleAndCleaning() {
-      currentClassTeacher = DEFAULT_CLASS_TEACHERS[selectedClass] || "";
-      currentTimetable = DEFAULT_TIMETABLES[selectedClass]
+      let classTeacher = DEFAULT_CLASS_TEACHERS[selectedClass] || "";
+      let timetable = DEFAULT_TIMETABLES[selectedClass]
         ? JSON.parse(JSON.stringify(DEFAULT_TIMETABLES[selectedClass]))
         : makeEmptyGrid();
-      currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
+      let cleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
 
-      if (!selectedClass) {
-        renderTimetableDisplay();
-        renderCleaningDisplay();
-        return;
-      }
-
-      try {
-        const snap = await getDoc(doc(db, "class_schedules", selectedClass));
-        if (snap.exists()) {
-          const data = snap.data();
-          if (typeof data.classTeacher === "string") {
-            currentClassTeacher = data.classTeacher;
-          }
-          if (data.timetable) {
-            for (let p = 1; p <= 8; p++) {
-              if (data.timetable[p]) {
-                currentTimetable[p] = { ...currentTimetable[p], ...data.timetable[p] };
+      if (selectedClass) {
+        try {
+          const snap = await getDoc(doc(db, "class_schedules", selectedClass));
+          if (snap.exists()) {
+            const data = snap.data();
+            if (typeof data.classTeacher === "string") classTeacher = data.classTeacher;
+            if (data.timetable) {
+              for (let p = 1; p <= 8; p++) {
+                if (data.timetable[p]) timetable[p] = { ...timetable[p], ...data.timetable[p] };
               }
             }
+            if (data.cleaning) cleaning = { ...cleaning, ...data.cleaning };
           }
-          if (data.cleaning) {
-            currentCleaning = { ...currentCleaning, ...data.cleaning };
-          }
+        } catch (err) {
+          console.error(err);
         }
-      } catch (err) {
-        console.error(err);
       }
 
-      const unlocked = sessionStorage.getItem("teacherUnlocked") === "1";
-      if (unlocked) {
-        renderTimetableEditor();
-        renderCleaningEditor();
-      } else {
-        renderTimetableDisplay();
-        renderCleaningDisplay();
-      }
+      renderTimetable(classTeacher, timetable);
+      renderCleaning(cleaning);
     }
 
-    // Message to Class Teacher (Send with Admission No + Techer1224 Viewer)
     document.getElementById("sendClassMsgBtn").addEventListener("click", async () => {
       const admissionNo = document.getElementById("classMsgAdmissionNo").value.trim();
       const sender = document.getElementById("classMsgSender").value.trim();
@@ -986,7 +770,6 @@
         statusEl.textContent = "කරුණාකර ඇතුළත් වීමේ අංකය ඇතුළත් කරන්න.";
         return;
       }
-
       if (!message) {
         statusEl.classList.add("error");
         statusEl.textContent = "කරුණාකර පණිවිඩය / අදහස ලියන්න.";
@@ -1008,10 +791,6 @@
         document.getElementById("classMsgSender").value = "";
         document.getElementById("classMsgText").value = "";
         statusEl.textContent = "ස්තූතියි! ඔබේ පණිවිඩය පන්තිභාර ගුරුතුමිය වෙත යොමු කරන ලදී.";
-
-        if (sessionStorage.getItem("classTeacherMsgUnlocked") === "1") {
-          await loadClassTeacherMessages();
-        }
       } catch (err) {
         console.error(err);
         statusEl.classList.add("error");
@@ -1019,87 +798,6 @@
       }
     });
 
-    const classMsgViewerPanel = document.getElementById("classMsgViewerPanel");
-    const classMsgAuthBox = document.getElementById("classMsgAuthBox");
-    const classMsgListBox = document.getElementById("classMsgListBox");
-
-    function refreshClassMsgViewerUI() {
-      const unlocked = sessionStorage.getItem("classTeacherMsgUnlocked") === "1";
-      classMsgAuthBox.classList.toggle("hidden", unlocked);
-      classMsgListBox.classList.toggle("hidden", !unlocked);
-      if (unlocked) {
-        loadClassTeacherMessages();
-      }
-    }
-
-    document.getElementById("toggleClassMsgViewerBtn").addEventListener("click", () => {
-      classMsgViewerPanel.classList.toggle("hidden");
-      refreshClassMsgViewerUI();
-    });
-
-    document.getElementById("classMsgUnlockBtn").addEventListener("click", async () => {
-      const pass = document.getElementById("classMsgPassInput").value;
-      const errEl = document.getElementById("classMsgErr");
-      if (pass === CLASS_TEACHER_MSG_PASSCODE) {
-        sessionStorage.setItem("classTeacherMsgUnlocked", "1");
-        document.getElementById("classMsgPassInput").value = "";
-        errEl.textContent = "";
-        refreshClassMsgViewerUI();
-      } else {
-        errEl.textContent = "මුරපදය වැරදියි.";
-      }
-    });
-
-    document.getElementById("classMsgLockBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("classTeacherMsgUnlocked");
-      document.getElementById("classMsgListContainer").innerHTML = "";
-      document.getElementById("classMsgListStatus").textContent = "";
-      refreshClassMsgViewerUI();
-    });
-
-    async function loadClassTeacherMessages() {
-      const listEl = document.getElementById("classMsgListContainer");
-      const statusEl = document.getElementById("classMsgListStatus");
-      statusEl.classList.remove("error");
-      statusEl.textContent = "පණිවිඩ පූරණය වෙමින් පවතී...";
-      listEl.innerHTML = "";
-
-      try {
-        const constraints = [];
-        if (selectedClass) {
-          constraints.push(where("className", "==", selectedClass));
-        }
-        const snap = await getDocs(query(collection(db, "class_teacher_messages"), ...constraints));
-        const items = [];
-        snap.forEach((d) => items.push(d.data()));
-        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-
-        if (items.length === 0) {
-          statusEl.textContent = "මෙම පන්තියට තවම පණිවිඩ ලැබී නැත.";
-          return;
-        }
-
-        statusEl.textContent = `මුළු පණිවිඩ සංඛ්‍යාව: ${items.length}`;
-        listEl.innerHTML = items.map((item) => {
-          const dateStr = item.createdAt
-            ? new Date(item.createdAt).toLocaleString("si-LK")
-            : "";
-          const admText = item.admissionNo ? `ඇතුළත් වීමේ අංකය: ${item.admissionNo}` : "අංකය සඳහන් කර නැත";
-          return `
-            <div class="msg-item">
-              <div class="msg-meta">${admText} | ${item.sender || "නම සඳහන් කර නැත"}${dateStr ? ` • ${dateStr}` : ""}</div>
-              <div class="msg-text">${item.message || ""}</div>
-            </div>
-          `;
-        }).join("");
-      } catch (err) {
-        console.error(err);
-        statusEl.classList.add("error");
-        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
-      }
-    }
-
-    // Quick links for students
     const QUICK_LINKS = [
       {
         title: "පෙළපොත් (Textbooks)",
@@ -1121,8 +819,7 @@
       }
     ];
 
-    const quickLinksGrid = document.getElementById("quickLinksGrid");
-    quickLinksGrid.innerHTML = QUICK_LINKS.map((item) => `
+    document.getElementById("quickLinksGrid").innerHTML = QUICK_LINKS.map((item) => `
       <a class="link-card" href="${item.url}" target="_blank" rel="noopener noreferrer">
         <div>
           <div class="link-title">${item.title}</div>
@@ -1132,7 +829,6 @@
       </a>
     `).join("");
 
-    // Term Tabs & Firestore Resources
     let activeTerm = "1";
     let allClassResources = [];
 
@@ -1149,7 +845,6 @@
     function renderPastPapers() {
       const listEl = document.getElementById("pastPapersList");
       const statusEl = document.getElementById("pastPapersStatus");
-
       const filtered = allClassResources.filter(
         (r) => r.category === "past" && String(r.term) === String(activeTerm)
       );
@@ -1175,7 +870,6 @@
     function renderPracticeDocs() {
       const listEl = document.getElementById("practiceList");
       const statusEl = document.getElementById("practiceStatus");
-
       const filtered = allClassResources.filter((r) => r.category === "practice");
 
       if (filtered.length === 0) {
@@ -1199,174 +893,19 @@
     async function loadClassResources() {
       try {
         const constraints = [];
-        if (selectedClass) {
-          constraints.push(where("className", "==", selectedClass));
-        }
+        if (selectedClass) constraints.push(where("className", "==", selectedClass));
         const snap = await getDocs(query(collection(db, "class_resources"), ...constraints));
         allClassResources = [];
-        snap.forEach((docSnap) => {
-          allClassResources.push(docSnap.data());
-        });
+        snap.forEach((docSnap) => allClassResources.push(docSnap.data()));
         renderPastPapers();
         renderPracticeDocs();
       } catch (err) {
         console.error(err);
-        document.getElementById("pastPapersStatus").classList.add("error");
-        document.getElementById("pastPapersStatus").textContent =
-          `දත්ත ගැනීමේ දෝෂයක්: ${err.code || err.message}`;
+        document.getElementById("pastPapersStatus").textContent = "දත්ත ලබාගත නොහැක.";
         document.getElementById("practiceStatus").textContent = "";
       }
     }
 
-    // Teacher Lock & Edit Panels
-    const teacherLockArea = document.getElementById("teacherLockArea");
-    const teacherUploadForm = document.getElementById("teacherUploadForm");
-    const teacherPassInput = document.getElementById("teacherPassInput");
-    const teacherPassError = document.getElementById("teacherPassError");
-    const timetableEditPanel = document.getElementById("timetableEditPanel");
-    const cleaningDisplayGrid = document.getElementById("cleaningDisplayGrid");
-    const cleaningEditGrid = document.getElementById("cleaningEditGrid");
-    const cleaningEditPanel = document.getElementById("cleaningEditPanel");
-
-    function updateTeacherUI() {
-      const unlocked = sessionStorage.getItem("teacherUnlocked") === "1";
-      teacherLockArea.classList.toggle("hidden", unlocked);
-      teacherUploadForm.classList.toggle("hidden", !unlocked);
-      timetableEditPanel.classList.toggle("hidden", !unlocked);
-      cleaningDisplayGrid.classList.toggle("hidden", unlocked);
-      cleaningEditGrid.classList.toggle("hidden", !unlocked);
-      cleaningEditPanel.classList.toggle("hidden", !unlocked);
-
-      if (unlocked) {
-        renderTimetableEditor();
-        renderCleaningEditor();
-      } else {
-        renderTimetableDisplay();
-        renderCleaningDisplay();
-      }
-    }
-
-    document.getElementById("teacherUnlockBtn").addEventListener("click", () => {
-      if (teacherPassInput.value === TEACHER_PASSCODE) {
-        sessionStorage.setItem("teacherUnlocked", "1");
-        teacherPassInput.value = "";
-        teacherPassError.textContent = "";
-        updateTeacherUI();
-      } else {
-        teacherPassError.textContent = "මුරපදය වැරදියි.";
-      }
-    });
-
-    document.getElementById("saveTimetableBtn").addEventListener("click", async () => {
-      const statusEl = document.getElementById("saveTimetableStatus");
-      if (!selectedClass) {
-        statusEl.classList.add("error");
-        statusEl.textContent = "පන්තිය තෝරා නැත.";
-        return;
-      }
-
-      const updatedGrid = makeEmptyGrid();
-      document.querySelectorAll("input.cell-input").forEach((inp) => {
-        const p = Number(inp.dataset.period);
-        const d = inp.dataset.day;
-        if (updatedGrid[p]) {
-          updatedGrid[p][d] = inp.value.trim();
-        }
-      });
-
-      const teacherName = document.getElementById("editClassTeacherInput").value.trim();
-      statusEl.classList.remove("error");
-      statusEl.textContent = "කාලසටහන Save කරමින් පවතී...";
-
-      try {
-        await setDoc(doc(db, "class_schedules", selectedClass), {
-          className: selectedClass,
-          classTeacher: teacherName,
-          timetable: updatedGrid,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-
-        currentClassTeacher = teacherName;
-        currentTimetable = updatedGrid;
-        statusEl.textContent = "කාලසටහන සාර්ථකව Save කරන ලදී!";
-      } catch (err) {
-        console.error(err);
-        statusEl.classList.add("error");
-        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
-      }
-    });
-
-    document.getElementById("saveCleaningBtn").addEventListener("click", async () => {
-      const statusEl = document.getElementById("saveCleaningStatus");
-      if (!selectedClass) {
-        statusEl.classList.add("error");
-        statusEl.textContent = "පන්තිය තෝරා නැත.";
-        return;
-      }
-
-      const updatedCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
-      document.querySelectorAll("textarea[data-clean-day]").forEach((ta) => {
-        const d = ta.dataset.cleanDay;
-        updatedCleaning[d] = ta.value.trim();
-      });
-
-      statusEl.classList.remove("error");
-      statusEl.textContent = "Cleaning Chart Save කරමින් පවතී...";
-
-      try {
-        await setDoc(doc(db, "class_schedules", selectedClass), {
-          className: selectedClass,
-          cleaning: updatedCleaning,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-
-        currentCleaning = updatedCleaning;
-        statusEl.textContent = "Cleaning Chart සාර්ථකව Save කරන ලදී!";
-      } catch (err) {
-        console.error(err);
-        statusEl.classList.add("error");
-        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
-      }
-    });
-
-    document.getElementById("addResourceBtn").addEventListener("click", async () => {
-      const category = document.getElementById("resCategory").value;
-      const term = document.getElementById("resTerm").value;
-      const title = document.getElementById("resTitle").value.trim();
-      const url = document.getElementById("resUrl").value.trim();
-      const statusEl = document.getElementById("addResStatus");
-
-      if (!title || !url) {
-        statusEl.classList.add("error");
-        statusEl.textContent = "කරුණාකර මාතෘකාව සහ Link (URL) එක ඇතුළත් කරන්න.";
-        return;
-      }
-
-      statusEl.classList.remove("error");
-      statusEl.textContent = "Save කරමින් පවතී...";
-
-      try {
-        await addDoc(collection(db, "class_resources"), {
-          className: selectedClass || "All",
-          category,
-          term: category === "past" ? term : null,
-          title,
-          url,
-          createdAt: new Date().toISOString()
-        });
-
-        document.getElementById("resTitle").value = "";
-        document.getElementById("resUrl").value = "";
-        statusEl.textContent = "සාර්ථකව Save කරන ලදී!";
-        await loadClassResources();
-      } catch (err) {
-        console.error(err);
-        statusEl.classList.add("error");
-        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
-      }
-    });
-
-    updateTeacherUI();
     loadScheduleAndCleaning();
     loadClassResources();
   </script>
