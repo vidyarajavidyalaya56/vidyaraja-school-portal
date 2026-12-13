@@ -63,6 +63,13 @@
       padding: 16px;
       margin-bottom: 18px;
     }
+    .notice-card {
+      background: #f1f8f6;
+      border: 2px solid #0f5257;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -92,7 +99,7 @@
       gap: 10px;
       margin-top: 10px;
     }
-    .save-btn, .view-btn, .pdf-btn, .next-btn {
+    .save-btn, .view-btn, .pdf-btn, .next-btn, .send-notice-btn {
       padding: 10px 16px;
       font-family: inherit;
       font-size: 14px;
@@ -102,6 +109,8 @@
       border-radius: 8px;
       cursor: pointer;
     }
+    .send-notice-btn { background: #0f5257; padding: 11px 20px; font-size: 15px; }
+    .send-notice-btn:hover { background: #0a3b3f; }
     .save-btn { background: #1b5e20; }
     .save-btn:hover { background: #144318; }
     .view-btn { background: #0f5257; }
@@ -110,6 +119,36 @@
     .pdf-btn:hover { background: #5c200b; }
     .next-btn { background: #1d4ed8; }
     .next-btn:hover { background: #1e40af; }
+
+    .recent-notices-box {
+      margin-top: 14px;
+      background: #ffffff;
+      border: 1px solid #cfe0d4;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .recent-notices-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #0f5257;
+      margin-bottom: 8px;
+    }
+    .notice-pill-item {
+      border-bottom: 1px solid #e7efe9;
+      padding: 7px 0;
+      font-size: 13px;
+    }
+    .notice-pill-item:last-child { border-bottom: none; }
+    .urgent-tag {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
 
     .sheet-banner {
       background: #eef6f0;
@@ -257,6 +296,45 @@
     </div>
 
     <div id="dashboardContent" class="hidden">
+      <!-- 1. SEND NOTICES FIRST (Most Frequent Action) -->
+      <div class="notice-card no-print" id="sendNoticeSection">
+        <h2 style="color:#0f5257;font-size:19px;">📢 නිවේදන යැවීම (Send Notices)</h2>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="noticeTargetClass">යවන පන්තිය</label>
+            <select id="noticeTargetClass">
+              <option value="ALL">සියලුම පන්ති (All Classes)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="noticePriority">වැදගත්කම</label>
+            <select id="noticePriority">
+              <option value="normal">සාමාන්‍ය නිවේදනය</option>
+              <option value="urgent">හදිසි / විශේෂ නිවේදනය</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="noticeTitle">නිවේදනයේ මාතෘකාව</label>
+            <input id="noticeTitle" type="text" placeholder="උදා: හෙට පන්ති රැස්වීම / විභාග දැනුම්දීම" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="noticeBody">නිවේදනයේ විස්තරය</label>
+          <textarea id="noticeBody" placeholder="ළමයින්ට සහ දෙමාපියන්ට යැවිය යුතු නිවේදනය මෙහි ලියන්න..."></textarea>
+        </div>
+
+        <button type="button" class="send-notice-btn" id="sendNoticeBtn">📤 නිවේදනය යවන්න</button>
+        <div id="sendNoticeStatus" class="status"></div>
+
+        <div class="recent-notices-box">
+          <div class="recent-notices-title">📋 මෑතකදී යැවූ නිවේදන</div>
+          <div id="recentNoticesList">පූරණය වෙමින් පවතී...</div>
+        </div>
+      </div>
+
+      <!-- 2. MARKS SHEET BELOW NOTICES -->
       <div class="section-card print-target" id="marksSectionCard">
         <h2>📊 විභාග ලකුණු Sheet එක (වර්ෂය • වාරය • පන්තිය • විෂය)</h2>
 
@@ -341,6 +419,7 @@
         <div id="marksSheetStatus" class="status"></div>
       </div>
 
+      <!-- 3. Timetable & Cleaning Chart Editor -->
       <div class="section-card no-print">
         <h2>📅 පන්ති කාලසටහන Edit / Save</h2>
         <div class="field">
@@ -357,6 +436,7 @@
         <div id="tSaveCleaningStatus" class="status"></div>
       </div>
 
+      <!-- 4. Add Past / Practice Papers -->
       <div class="section-card no-print">
         <h2>📄 නව Paper / Document එකතු කරන්න</h2>
         <div class="form-grid">
@@ -388,6 +468,7 @@
         <div id="tAddResStatus" class="status"></div>
       </div>
 
+      <!-- 5. School Vision, Mission, Emblem & Contact -->
       <div class="section-card no-print">
         <h2>🏫 පාසලේ දැක්ම, මෙහෙවර, ලාංඡනය සහ සම්බන්ධතා Edit</h2>
         <div class="field">
@@ -420,6 +501,7 @@
         <div id="tSaveSchoolStatus" class="status"></div>
       </div>
 
+      <!-- 6. Private Messages Viewers -->
       <div class="section-card no-print" style="margin-bottom:0;">
         <h2>🔒 පෞද්ගලික අදහස් හා පණිවිඩ බැලීම</h2>
         <div class="form-grid">
@@ -516,7 +598,6 @@
       "සෞන්දර්ය (Easthetic)"
     ];
 
-    // Grades 10-11 (O/L) with actual subjects (no Group 01/02/03)
     const OL_SUBJECTS = [
       "සිංහල භාෂාව හා සාහිත්‍යය",
       "ගණිතය",
@@ -574,6 +655,7 @@
       dashboardContent.classList.toggle("hidden", !ok);
       if (ok) {
         populateSubjectDropdown();
+        loadRecentNotices();
         loadSchoolInfoForm();
         loadSelectedClassWorkspace();
       }
@@ -602,29 +684,92 @@
     const termSelect = document.getElementById("markTermSelect");
     const classSelect = document.getElementById("teacherClassSelect");
     const subjectSelect = document.getElementById("markSubjectSelect");
+    const noticeTargetClass = document.getElementById("noticeTargetClass");
     const entryAdmInput = document.getElementById("entryAdmInput");
     const entryNameInput = document.getElementById("entryNameInput");
     const entryMarkInput = document.getElementById("entryMarkInput");
     const admLookupStatus = document.getElementById("admLookupStatus");
 
+    const allClasses = [];
     for (let grade = 1; grade <= 13; grade++) {
-      for (const sec of ["A", "B"]) {
-        const cls = `${grade}${sec}`;
-        const opt = document.createElement("option");
-        opt.value = cls;
-        opt.textContent = cls;
-        classSelect.appendChild(opt);
-      }
-      if (grade === 12) {
-        ["12C", "12D"].forEach((c) => {
-          const opt = document.createElement("option");
-          opt.value = c;
-          opt.textContent = c;
-          classSelect.appendChild(opt);
-        });
+      for (const sec of ["A", "B"]) allClasses.push(`${grade}${sec}`);
+      if (grade === 12) allClasses.push("12C", "12D");
+    }
+
+    allClasses.forEach((cls) => {
+      const opt1 = document.createElement("option");
+      opt1.value = cls;
+      opt1.textContent = cls;
+      classSelect.appendChild(opt1);
+
+      const opt2 = document.createElement("option");
+      opt2.value = cls;
+      opt2.textContent = `පන්තිය ${cls}`;
+      noticeTargetClass.appendChild(opt2);
+    });
+    classSelect.value = "6A";
+
+    // Send Notices Logic
+    async function loadRecentNotices() {
+      const listEl = document.getElementById("recentNoticesList");
+      try {
+        const snap = await getDocs(collection(db, "class_notices"));
+        const items = [];
+        snap.forEach((d) => items.push(d.data()));
+        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        const topItems = items.slice(0, 5);
+        if (topItems.length === 0) {
+          listEl.innerHTML = `<div style="color:#647469;">තවම නිවේදන යවා නැත.</div>`;
+          return;
+        }
+        listEl.innerHTML = topItems.map((n) => `
+          <div class="notice-pill-item">
+            <strong>${n.title || "නිවේදනය"}</strong>
+            <span style="color:#4b5c50;font-size:12px;"> (${n.className === "ALL" ? "සියලුම පන්ති" : n.className})</span>
+            ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
+            <div style="color:#263229;margin-top:2px;">${n.body || ""}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        console.error(err);
+        listEl.innerHTML = `<div style="color:#647469;">නිවේදන ලැයිස්තුව පූරණය කළ නොහැක.</div>`;
       }
     }
-    classSelect.value = "6A";
+
+    document.getElementById("sendNoticeBtn").addEventListener("click", async () => {
+      const targetClass = noticeTargetClass.value;
+      const priority = document.getElementById("noticePriority").value;
+      const title = document.getElementById("noticeTitle").value.trim();
+      const body = document.getElementById("noticeBody").value.trim();
+      const statusEl = document.getElementById("sendNoticeStatus");
+
+      if (!title || !body) {
+        statusEl.classList.add("error");
+        statusEl.textContent = "කරුණාකර නිවේදනයේ මාතෘකාව සහ විස්තරය ලියන්න.";
+        return;
+      }
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = "නිවේදනය යවමින් පවතී...";
+
+      try {
+        await addDoc(collection(db, "class_notices"), {
+          className: targetClass,
+          priority,
+          title,
+          body,
+          createdAt: new Date().toISOString()
+        });
+        document.getElementById("noticeTitle").value = "";
+        document.getElementById("noticeBody").value = "";
+        statusEl.textContent = `✅ නිවේදනය සාර්ථකව යවන ලදී (${targetClass === "ALL" ? "සියලුම පන්ති" : targetClass})!`;
+        await loadRecentNotices();
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
+      }
+    });
 
     function populateSubjectDropdown() {
       const cls = classSelect.value;
@@ -645,7 +790,6 @@
     let currentTimetable = makeEmptyGrid();
     let currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
     let studentsByAdm = {};
-    // nameDirectoryByAdm: { [adm]: { name, source } }
     let nameDirectoryByAdm = {};
 
     const ADM_KEYS = ["admissionNo", "admission_no", "admNo", "adm_no", "admission", "adm", "indexNo", "index_no", "regNo", "reg_no", "id"];
@@ -771,7 +915,7 @@
           admLookupStatus.textContent = `✔ පරණ සීට් එකෙන් නම හමුවිය: ${knownName}${srcText}`;
         }
       } else {
-        admLookupStatus.textContent = "Firestore සීට් වලින් මෙම අංකයට නමක් හමු නොවීය — නම ඇතුළත් කරන්න";
+        admLookupStatus.textContent = "මෙම අංකයට සීට් එකේ නමක් තවම නැත — නම ඇතුළත් කරන්න";
       }
     }
 
