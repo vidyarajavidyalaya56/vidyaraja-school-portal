@@ -516,16 +516,26 @@
       "සෞන්දර්ය (Easthetic)"
     ];
 
+    // Grades 10-11 (O/L) with actual subjects (no Group 01/02/03)
     const OL_SUBJECTS = [
-      "සිංහල (Sinhala)",
-      "ගණිතය (Mathematics)",
-      "ඉංග්‍රීසි (English)",
-      "විද්‍යාව (Science)",
-      "ඉතිහාසය (History)",
-      "බුද්ධ ධර්මය (Buddhism)",
-      "Group 01",
-      "Group 02",
-      "Group 03"
+      "සිංහල භාෂාව හා සාහිත්‍යය",
+      "ගණිතය",
+      "ඉංග්‍රීසි භාෂාව",
+      "විද්‍යාව",
+      "ඉතිහාසය",
+      "බුද්ධ ධර්මය",
+      "භූගෝල විද්‍යාව",
+      "පුරවැසි අධ්‍යාපනය",
+      "ව්‍යවසායකත්ව අධ්‍යයනය",
+      "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය",
+      "තොරතුරු හා සන්නිවේදන තාක්ෂණය (ICT)",
+      "දෙවන භාෂාව (දෙමළ)",
+      "සංගීතය",
+      "නර්තනය",
+      "චිත්‍ර කලාව",
+      "සිංහල සාහිත්‍ය රසාස්වාදය",
+      "ඉංග්‍රීසි සාහිත්‍ය රසාස්වාදය",
+      "දෙමළ සාහිත්‍ය රසාස්වාදය"
     ];
 
     const AL_SUBJECTS = [
@@ -635,31 +645,107 @@
     let currentTimetable = makeEmptyGrid();
     let currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
     let studentsByAdm = {};
+    // nameDirectoryByAdm: { [adm]: { name, source } }
     let nameDirectoryByAdm = {};
 
-    function indexNamesFromStudentsMap(mapObj) {
-      if (!mapObj || typeof mapObj !== "object") return;
-      Object.values(mapObj).forEach((st) => {
-        if (st && st.admissionNo !== undefined && st.name && String(st.name).trim()) {
-          nameDirectoryByAdm[String(st.admissionNo).trim()] = String(st.name).trim();
+    const ADM_KEYS = ["admissionNo", "admission_no", "admNo", "adm_no", "admission", "adm", "indexNo", "index_no", "regNo", "reg_no", "id"];
+    const NAME_KEYS = ["name", "studentName", "student_name", "fullName", "full_name", "pupilName", "pupil_name"];
+
+    function extractNameFromObject(obj) {
+      if (!obj || typeof obj !== "object") return "";
+      for (const k of NAME_KEYS) {
+        if (typeof obj[k] === "string" && obj[k].trim()) {
+          return obj[k].trim();
+        }
+      }
+      return "";
+    }
+
+    function extractAdmFromObject(obj, fallbackKey = "") {
+      if (obj && typeof obj === "object") {
+        for (const k of ADM_KEYS) {
+          if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+            return String(obj[k]).trim();
+          }
+        }
+      }
+      if (fallbackKey && /^\d{2,}$/.test(String(fallbackKey).trim())) {
+        return String(fallbackKey).trim();
+      }
+      return "";
+    }
+
+    function recordFoundName(adm, name, sourceLabel) {
+      const cleanAdm = String(adm || "").trim();
+      const cleanName = String(name || "").trim();
+      if (!cleanAdm || !cleanName) return;
+      if (!nameDirectoryByAdm[cleanAdm]) {
+        nameDirectoryByAdm[cleanAdm] = { name: cleanName, source: sourceLabel };
+      }
+    }
+
+    function scanValueForAdmissionNames(val, sourceLabel, parentKey = "") {
+      if (!val || typeof val !== "object") return;
+
+      if (Array.isArray(val)) {
+        val.forEach((item, idx) => scanValueForAdmissionNames(item, sourceLabel, String(idx)));
+        return;
+      }
+
+      const admHere = extractAdmFromObject(val, parentKey);
+      const nameHere = extractNameFromObject(val);
+      if (admHere && nameHere) {
+        recordFoundName(admHere, nameHere, sourceLabel);
+      }
+
+      Object.entries(val).forEach(([k, childVal]) => {
+        if (childVal && typeof childVal === "object") {
+          const childAdm = extractAdmFromObject(childVal, k);
+          const childName = extractNameFromObject(childVal);
+          if (childAdm && childName) {
+            recordFoundName(childAdm, childName, sourceLabel);
+          }
+          scanValueForAdmissionNames(childVal, sourceLabel, k);
         }
       });
     }
 
-    async function buildNameDirectoryForClass(cls) {
+    async function scanAllFirestoreCollectionsForNames() {
       nameDirectoryByAdm = {};
-      indexNamesFromStudentsMap(studentsByAdm);
-      try {
-        const snap = await getDocs(
-          query(collection(db, "class_marks_sheet"), where("className", "==", cls))
-        );
-        snap.forEach((docSnap) => {
-          const d = docSnap.data();
-          if (d && d.students) indexNamesFromStudentsMap(d.students);
-        });
-      } catch (err) {
-        console.error(err);
+      indexNamesFromCurrentMap();
+
+      const candidateCollections = [
+        "class_marks_sheet",
+        "marks",
+        "student_marks",
+        "students",
+        "sheets",
+        "exam_marks",
+        "term_marks",
+        "records",
+        "class_students",
+        "admissions"
+      ];
+
+      for (const colName of candidateCollections) {
+        try {
+          const snap = await getDocs(collection(db, colName));
+          snap.forEach((docSnap) => {
+            scanValueForAdmissionNames(docSnap.data(), `${colName}/${docSnap.id}`, docSnap.id);
+          });
+        } catch (err) {
+          // Ignore collections that don't exist or aren't readable
+        }
       }
+    }
+
+    function indexNamesFromCurrentMap() {
+      if (!studentsByAdm || typeof studentsByAdm !== "object") return;
+      Object.values(studentsByAdm).forEach((st) => {
+        if (st && st.admissionNo && st.name) {
+          recordFoundName(st.admissionNo, st.name, "current_sheet");
+        }
+      });
     }
 
     function handleAdmissionLookup() {
@@ -670,20 +756,22 @@
       }
 
       const currentRow = studentsByAdm[adm];
-      const knownName = (currentRow && currentRow.name) || nameDirectoryByAdm[adm] || "";
+      const dirEntry = nameDirectoryByAdm[adm];
+      const knownName = (currentRow && currentRow.name) || (dirEntry && dirEntry.name) || "";
 
       if (knownName) {
         entryNameInput.value = knownName;
         const subj = subjectSelect.value;
         const existingScore = currentRow && currentRow.scores ? currentRow.scores[subj] : undefined;
+        const srcText = (dirEntry && dirEntry.source) ? ` [${dirEntry.source}]` : "";
         if (existingScore !== undefined && existingScore !== "") {
           entryMarkInput.value = existingScore;
-          admLookupStatus.textContent = `✔ නම හමුවිය (${knownName}) • දැනට ලකුණ: ${existingScore}`;
+          admLookupStatus.textContent = `✔ නම හමුවිය (${knownName})${srcText} • දැනට ලකුණ: ${existingScore}`;
         } else {
-          admLookupStatus.textContent = `✔ සීට් එකෙන් නම හමුවිය: ${knownName}`;
+          admLookupStatus.textContent = `✔ පරණ සීට් එකෙන් නම හමුවිය: ${knownName}${srcText}`;
         }
       } else {
-        admLookupStatus.textContent = "මෙම අංකයට සීට් එකේ නමක් තවම නැත — නම ඇතුළත් කරන්න";
+        admLookupStatus.textContent = "Firestore සීට් වලින් මෙම අංකයට නමක් හමු නොවීය — නම ඇතුළත් කරන්න";
       }
     }
 
@@ -742,7 +830,8 @@
 
     document.getElementById("nextAddMarkBtn").addEventListener("click", () => {
       const adm = entryAdmInput.value.trim();
-      const name = entryNameInput.value.trim() || nameDirectoryByAdm[adm] || "";
+      const dirEntry = nameDirectoryByAdm[adm];
+      const name = entryNameInput.value.trim() || (dirEntry && dirEntry.name) || "";
       const rawMark = entryMarkInput.value.trim();
       const subj = subjectSelect.value;
       const statusEl = document.getElementById("marksSheetStatus");
@@ -772,7 +861,7 @@
       studentsByAdm[adm].scores[subj] = parsedScore;
 
       if (name) {
-        nameDirectoryByAdm[adm] = name;
+        recordFoundName(adm, name, "current_sheet");
       }
 
       renderMarksEntryTable();
@@ -834,7 +923,7 @@
           updatedAt: new Date().toISOString()
         }, { merge: true });
 
-        indexNamesFromStudentsMap(studentsByAdm);
+        indexNamesFromCurrentMap();
         statusEl.textContent = `✅ ${y} වර්ෂයේ ${t}, ${c} පන්තියේ "${subj}" විෂයට ලකුණු සාර්ථකව Save විය!`;
       } catch (err) {
         console.error(err);
@@ -884,7 +973,7 @@
       } catch (err) {
         console.error(err);
       }
-      indexNamesFromStudentsMap(studentsByAdm);
+      indexNamesFromCurrentMap();
       renderMarksEntryTable();
     }
 
@@ -915,7 +1004,7 @@
       renderTimetableEditor();
       renderCleaningEditor();
       await loadMarksForSelection();
-      await buildNameDirectoryForClass(cls);
+      await scanAllFirestoreCollectionsForNames();
       if (entryAdmInput.value.trim()) handleAdmissionLookup();
     }
 
