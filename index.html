@@ -26,16 +26,41 @@
       font-size: 28px;
       font-weight: bold;
       color: #1b5e20;
-      margin-bottom: 22px;
+      margin-bottom: 18px;
       padding-bottom: 12px;
       border-bottom: 2px solid #1b5e20;
     }
-    .class-box {
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .role-tab-btn {
+      padding: 14px 12px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      border: 2px solid #1b5e20;
+      background: #ffffff;
+      color: #14532d;
+      cursor: pointer;
+    }
+    .role-tab-btn.active {
+      background: #1b5e20;
+      color: #ffffff;
+    }
+    .role-tab-btn.teacher-tab.active {
+      background: #0f5257;
+      border-color: #0f5257;
+    }
+    .class-box, .info-card {
       background: #f8fbf9;
       border: 1px solid #dce5de;
       border-radius: 10px;
       padding: 18px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .class-label {
       display: block;
@@ -64,10 +89,10 @@
       min-height: 85px;
       resize: vertical;
     }
-    .go-btn, .save-btn, .sec-btn, .view-btn {
+    .go-btn, .save-btn, .view-btn {
       padding: 12px 16px;
       font-family: inherit;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: bold;
       border: none;
       border-radius: 8px;
@@ -88,37 +113,13 @@
     .view-btn {
       background: #0f5257;
       color: #ffffff;
-      font-size: 14px;
-      padding: 9px 14px;
+      width: 100%;
     }
     .view-btn:hover { background: #0a3b3f; }
-    .sec-btn {
-      background: #eef4ef;
-      color: #14532d;
-      border: 1px solid #1b5e20;
-      font-size: 14px;
-      padding: 9px 14px;
-    }
-    .sec-btn:hover { background: #dce8de; }
 
-    .info-card {
-      background: #f8fbf9;
-      border: 1px solid #dce5de;
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 20px;
-    }
-    .info-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
     .info-heading {
-      margin: 0;
-      font-size: 19px;
+      margin: 0 0 12px 0;
+      font-size: 18px;
       color: #14532d;
     }
     .sub-block {
@@ -174,25 +175,6 @@
       color: #14532d;
       margin-bottom: 5px;
     }
-    .feedback-item {
-      background: #ffffff;
-      border: 1px solid #cfe0d4;
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
-    }
-    .feedback-meta {
-      font-size: 12px;
-      color: #4b5c50;
-      margin-bottom: 6px;
-      font-weight: bold;
-    }
-    .feedback-msg {
-      white-space: pre-line;
-      font-size: 14px;
-      color: #1f2922;
-      line-height: 1.5;
-    }
     .status {
       font-size: 13px;
       margin-top: 8px;
@@ -207,22 +189,24 @@
   <div class="container">
     <div class="school-header">විද්‍යාරාජ විද්‍යාලය</div>
 
-    <div class="class-box">
-      <label for="classSelect" class="class-label">ඔබේ පන්තිය</label>
-      <select id="classSelect">
-        <option value="">-- පන්තිය තෝරන්න --</option>
-      </select>
-      <button type="button" class="go-btn" id="goClassBtn">පන්තියට යන්න</button>
+    <!-- Role Switcher Tabs -->
+    <div class="role-tabs">
+      <button type="button" class="role-tab-btn active" id="tabParentsBtn">👨‍👩‍👧 දෙමාපියන් / ළමයින්</button>
+      <button type="button" class="role-tab-btn teacher-tab" id="tabTeachersBtn">👩‍🏫 ගුරුවරුන්</button>
     </div>
 
-    <!-- School Vision, Mission, Emblem & Contact Details -->
-    <div class="info-card">
-      <div class="info-top">
-        <h2 class="info-heading">🏫 පාසලේ තොරතුරු, දැක්ම සහ මෙහෙවර</h2>
-        <button type="button" class="sec-btn" id="toggleSchoolEditBtn">Edit / ඇතුළත් කරන්න</button>
+    <!-- PARENTS / STUDENTS SECTION -->
+    <div id="parentsSection">
+      <div class="class-box">
+        <label for="classSelect" class="class-label">ඔබේ පන්තිය</label>
+        <select id="classSelect">
+          <option value="">-- පන්තිය තෝරන්න --</option>
+        </select>
+        <button type="button" class="go-btn" id="goClassBtn">පන්තියට යන්න</button>
       </div>
 
-      <div id="schoolDisplayView">
+      <div class="info-card">
+        <h2 class="info-heading">🏫 පාසලේ තොරතුරු, දැක්ම සහ මෙහෙවර</h2>
         <div class="sub-block">
           <div class="sub-title">🎯 දැක්ම (Vision)</div>
           <div id="visionText" class="sub-text muted">පාසලේ දැක්ම පසුව ඇතුළත් කෙරේ.</div>
@@ -243,85 +227,39 @@
         </div>
       </div>
 
-      <div id="schoolEditArea" class="hidden">
-        <div id="schoolPassBox" class="field">
-          <label class="form-lbl" for="schoolPassInput">ගුරු මුරපදය</label>
-          <input id="schoolPassInput" type="password" placeholder="මුරපදය ඇතුළත් කරන්න" />
-          <button type="button" class="sec-btn" id="schoolUnlockBtn" style="margin-top:8px;">Unlock කරන්න</button>
-          <div id="schoolPassErr" class="status error"></div>
-        </div>
-
-        <div id="schoolFormFields" class="hidden">
+      <div class="info-card" style="margin-bottom:0;">
+        <h2 class="info-heading">💬 දෙමාපිය අදහස් හා යෝජනා</h2>
+        <div class="sub-block" style="margin-bottom:0;">
           <div class="field">
-            <label class="form-lbl" for="visionInput">දැක්ම (Vision)</label>
-            <textarea id="visionInput" placeholder="පාසලේ දැක්ම මෙහි ඇතුළත් කරන්න..."></textarea>
+            <label class="form-lbl" for="fbSender">ඔබේ නම හෝ පන්තිය (අත්‍යවශ්‍ය නොවේ)</label>
+            <input id="fbSender" type="text" placeholder="උදා: 8A දෙමාපියෙක්" />
           </div>
           <div class="field">
-            <label class="form-lbl" for="missionInput">මෙහෙවර (Mission)</label>
-            <textarea id="missionInput" placeholder="පාසලේ මෙහෙවර මෙහි ඇතුළත් කරන්න..."></textarea>
+            <label class="form-lbl" for="fbMessage">ඔබේ අදහස හෝ යෝජනාව</label>
+            <textarea id="fbMessage" placeholder="පාසලේ දියුණුව සඳහා ඔබේ අදහස හෝ යෝජනාව මෙහි ලියන්න..."></textarea>
           </div>
-          <div class="field">
-            <label class="form-lbl" for="emblemInput">ලාංඡනය හා පාසල් විස්තර</label>
-            <textarea id="emblemInput" placeholder="ලාංඡනයේ විස්තර හෝ පාසල් විස්තර..."></textarea>
+          <button type="button" class="save-btn" id="sendFeedbackBtn">ඔබේ මෙම අදහස යොමු කරන්න</button>
+          <div class="privacy-note">
+            ඔබගේ මෙම අදහස් විදුහල්පතිතුමිය හා නියෝජ්‍ය විදුහල්පතිතුමිය වෙත පමණක් යොමු වන බව සලකන්න
           </div>
-          <div class="field">
-            <label class="form-lbl" for="phoneInput">දුරකථන අංකය</label>
-            <input id="phoneInput" type="text" value="0452231143" />
-          </div>
-          <div class="field">
-            <label class="form-lbl" for="emailInput">ඊමේල් ලිපිනය</label>
-            <input id="emailInput" type="email" value="principalbtgmv@gmail.com" />
-          </div>
-          <div class="field">
-            <label class="form-lbl" for="extraContactInput">අමතර සම්බන්ධතා / ලිපිනය</label>
-            <input id="extraContactInput" type="text" placeholder="ලිපිනය හෝ අමතර විස්තර..." />
-          </div>
-          <button type="button" class="save-btn" id="saveSchoolInfoBtn">Save කරන්න</button>
-          <div id="saveSchoolStatus" class="status"></div>
+          <div id="sendFeedbackStatus" class="status"></div>
         </div>
       </div>
     </div>
 
-    <!-- Parent Feedback & Suggestions (Public Submit + Private Viewer with Separate Password) -->
-    <div class="info-card" style="margin-bottom:0;">
-      <div class="info-top">
-        <h2 class="info-heading">💬 දෙමාපිය අදහස් හා යෝජනා</h2>
-        <button type="button" class="view-btn" id="toggleFeedbackViewerBtn">අදහස් බලන්න (මුරපදයෙන්)</button>
-      </div>
-
-      <div class="sub-block">
+    <!-- TEACHERS LOGIN SECTION -->
+    <div id="teachersSection" class="hidden">
+      <div class="info-card" style="margin-bottom:0;">
+        <h2 class="info-heading">🔐 ගුරු කළමනාකරණ පිවිසුම</h2>
+        <p style="margin:0 0 14px 0;font-size:14px;color:#3b4d40;line-height:1.5;">
+          කාලසටහන්, Cleaning Charts, විභාග ලකුණු, පාසල් තොරතුරු සහ පණිවිඩ කළමනාකරණය සඳහා ගුරු මුරපදය ඇතුළත් කරන්න.
+        </p>
         <div class="field">
-          <label class="form-lbl" for="fbSender">ඔබේ නම හෝ පන්තිය (අත්‍යවශ්‍ය නොවේ)</label>
-          <input id="fbSender" type="text" placeholder="උදා: 8A දෙමාපියෙක්" />
+          <label class="form-lbl" for="teacherLoginPassInput">ගුරු මුරපදය</label>
+          <input id="teacherLoginPassInput" type="password" placeholder="මුරපදය ඇතුළත් කරන්න" />
         </div>
-        <div class="field">
-          <label class="form-lbl" for="fbMessage">ඔබේ අදහස හෝ යෝජනාව</label>
-          <textarea id="fbMessage" placeholder="පාසලේ දියුණුව සඳහා ඔබේ අදහස හෝ යෝජනාව මෙහි ලියන්න..."></textarea>
-        </div>
-        <button type="button" class="save-btn" id="sendFeedbackBtn">ඔබේ මෙම අදහස යොමු කරන්න</button>
-        <div class="privacy-note">
-          ඔබගේ මෙම අදහස් විදුහල්පතිතුමිය හා නියෝජ්‍ය විදුහල්පතිතුමිය වෙත පමණක් යොමු වන බව සලකන්න
-        </div>
-        <div id="sendFeedbackStatus" class="status"></div>
-      </div>
-
-      <!-- Restricted Feedback Viewer -->
-      <div id="feedbackViewerPanel" class="sub-block hidden" style="margin-bottom:0; background:#f4f8f5;">
-        <div id="fbAuthBox">
-          <label class="form-lbl" for="fbViewerPassInput">විශේෂ මුරපදය (අදහස් බැලීමට පමණි)</label>
-          <input id="fbViewerPassInput" type="password" placeholder="මුරපදය ඇතුළත් කරන්න" />
-          <button type="button" class="view-btn" id="fbViewerUnlockBtn" style="margin-top:8px;">අදහස් පෙන්වන්න</button>
-          <div id="fbViewerErr" class="status error"></div>
-        </div>
-
-        <div id="fbMessagesBox" class="hidden">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-            <div class="sub-title" style="margin:0;">📥 ලැබී ඇති අදහස් හා යෝජනා</div>
-            <button type="button" class="sec-btn" id="fbLockBtn">Lock කරන්න</button>
-          </div>
-          <div id="fbListStatus" class="status"></div>
-          <div id="fbListContainer"></div>
-        </div>
+        <button type="button" class="view-btn" id="teacherLoginBtn">ගුරු පිටුවට පිවිසෙන්න</button>
+        <div id="teacherLoginErr" class="status error"></div>
       </div>
     </div>
   </div>
@@ -332,14 +270,11 @@
       getFirestore,
       doc,
       getDoc,
-      setDoc,
       collection,
-      addDoc,
-      getDocs
+      addDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const TEACHER_PASSCODE = "1234";
-    const FEEDBACK_VIEWER_PASSCODE = "Principal1224";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCjd8TZauFkVn-GRB46MRduNJJ5e47sWC8",
@@ -354,6 +289,41 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    // Role Tabs
+    const tabParentsBtn = document.getElementById("tabParentsBtn");
+    const tabTeachersBtn = document.getElementById("tabTeachersBtn");
+    const parentsSection = document.getElementById("parentsSection");
+    const teachersSection = document.getElementById("teachersSection");
+
+    tabParentsBtn.addEventListener("click", () => {
+      tabParentsBtn.classList.add("active");
+      tabTeachersBtn.classList.remove("active");
+      parentsSection.classList.remove("hidden");
+      teachersSection.classList.add("hidden");
+    });
+
+    tabTeachersBtn.addEventListener("click", () => {
+      tabTeachersBtn.classList.add("active");
+      tabParentsBtn.classList.remove("active");
+      teachersSection.classList.remove("hidden");
+      parentsSection.classList.add("hidden");
+      document.getElementById("teacherLoginPassInput").focus();
+    });
+
+    // Teacher Login -> teacher.html
+    document.getElementById("teacherLoginBtn").addEventListener("click", () => {
+      const pass = document.getElementById("teacherLoginPassInput").value;
+      const errEl = document.getElementById("teacherLoginErr");
+      if (pass === TEACHER_PASSCODE) {
+        sessionStorage.setItem("teacherUnlocked", "1");
+        errEl.textContent = "";
+        window.location.href = "teacher.html";
+      } else {
+        errEl.textContent = "මුරපදය වැරදියි.";
+      }
+    });
+
+    // Class Selector
     const classSelect = document.getElementById("classSelect");
     const classList = [];
     for (let grade = 1; grade <= 13; grade++) {
@@ -364,7 +334,6 @@
         classList.push("12C", "12D");
       }
     }
-
     classList.forEach((cls) => {
       const opt = document.createElement("option");
       opt.value = cls;
@@ -381,20 +350,13 @@
       window.location.href = `class.html?class=${encodeURIComponent(selectedClass)}`;
     });
 
-    // School Info Display & Edit
+    // School Info Display
     const visionTextEl = document.getElementById("visionText");
     const missionTextEl = document.getElementById("missionText");
     const emblemTextEl = document.getElementById("emblemText");
     const phoneLinkEl = document.getElementById("phoneLink");
     const emailLinkEl = document.getElementById("emailLink");
     const extraContactTextEl = document.getElementById("extraContactText");
-
-    const visionInputEl = document.getElementById("visionInput");
-    const missionInputEl = document.getElementById("missionInput");
-    const emblemInputEl = document.getElementById("emblemInput");
-    const phoneInputEl = document.getElementById("phoneInput");
-    const emailInputEl = document.getElementById("emailInput");
-    const extraContactInputEl = document.getElementById("extraContactInput");
 
     const DEFAULT_EMBLEM_TEXT =
       'ර/ විද්‍යාරාජ මහා විද්‍යාලය — ආදර්ශ පාඨය: "කළ යුත්ත සොයා දැන කරනු" (රත්නපුර).';
@@ -422,7 +384,6 @@
     async function loadSchoolInfo() {
       applyContactDisplay("0452231143", "principalbtgmv@gmail.com", "");
       setDisplayField(emblemTextEl, "", DEFAULT_EMBLEM_TEXT, false);
-
       try {
         const snap = await getDoc(doc(db, "school_info", "main"));
         if (snap.exists()) {
@@ -431,71 +392,11 @@
           setDisplayField(missionTextEl, data.mission, "පාසලේ මෙහෙවර පසුව ඇතුළත් කෙරේ.", true);
           setDisplayField(emblemTextEl, data.emblem, DEFAULT_EMBLEM_TEXT, false);
           applyContactDisplay(data.phone, data.email, data.extraContact);
-
-          visionInputEl.value = data.vision || "";
-          missionInputEl.value = data.mission || "";
-          emblemInputEl.value = data.emblem || DEFAULT_EMBLEM_TEXT;
-          phoneInputEl.value = data.phone || "0452231143";
-          emailInputEl.value = data.email || "principalbtgmv@gmail.com";
-          extraContactInputEl.value = data.extraContact || "";
-        } else {
-          emblemInputEl.value = DEFAULT_EMBLEM_TEXT;
         }
       } catch (err) {
         console.error(err);
       }
     }
-
-    const toggleEditBtn = document.getElementById("toggleSchoolEditBtn");
-    const schoolEditArea = document.getElementById("schoolEditArea");
-    const schoolPassBox = document.getElementById("schoolPassBox");
-    const schoolFormFields = document.getElementById("schoolFormFields");
-
-    function refreshSchoolEditState() {
-      const unlocked = sessionStorage.getItem("teacherUnlocked") === "1";
-      schoolPassBox.classList.toggle("hidden", unlocked);
-      schoolFormFields.classList.toggle("hidden", !unlocked);
-    }
-
-    toggleEditBtn.addEventListener("click", () => {
-      schoolEditArea.classList.toggle("hidden");
-      refreshSchoolEditState();
-    });
-
-    document.getElementById("schoolUnlockBtn").addEventListener("click", () => {
-      const pass = document.getElementById("schoolPassInput").value;
-      if (pass === TEACHER_PASSCODE) {
-        sessionStorage.setItem("teacherUnlocked", "1");
-        document.getElementById("schoolPassInput").value = "";
-        document.getElementById("schoolPassErr").textContent = "";
-        refreshSchoolEditState();
-      } else {
-        document.getElementById("schoolPassErr").textContent = "මුරපදය වැරදියි.";
-      }
-    });
-
-    document.getElementById("saveSchoolInfoBtn").addEventListener("click", async () => {
-      const statusEl = document.getElementById("saveSchoolStatus");
-      statusEl.classList.remove("error");
-      statusEl.textContent = "Save කරමින් පවතී...";
-      try {
-        await setDoc(doc(db, "school_info", "main"), {
-          vision: visionInputEl.value.trim(),
-          mission: missionInputEl.value.trim(),
-          emblem: emblemInputEl.value.trim(),
-          phone: phoneInputEl.value.trim(),
-          email: emailInputEl.value.trim(),
-          extraContact: extraContactInputEl.value.trim(),
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-        await loadSchoolInfo();
-        statusEl.textContent = "සාර්ථකව Save කරන ලදී!";
-      } catch (err) {
-        console.error(err);
-        statusEl.classList.add("error");
-        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
-      }
-    });
 
     // Parent Feedback Submit
     document.getElementById("sendFeedbackBtn").addEventListener("click", async () => {
@@ -521,92 +422,12 @@
         document.getElementById("fbSender").value = "";
         document.getElementById("fbMessage").value = "";
         statusEl.textContent = "ස්තූතියි! ඔබේ අදහස / යෝජනාව ආරක්ෂිතව යොමු කරන ලදී.";
-
-        if (sessionStorage.getItem("feedbackViewerUnlocked") === "1") {
-          await loadFeedbackMessages();
-        }
       } catch (err) {
         console.error(err);
         statusEl.classList.add("error");
         statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
       }
     });
-
-    // Restricted Feedback Viewer
-    const feedbackViewerPanel = document.getElementById("feedbackViewerPanel");
-    const fbAuthBox = document.getElementById("fbAuthBox");
-    const fbMessagesBox = document.getElementById("fbMessagesBox");
-
-    function refreshFeedbackViewerUI() {
-      const unlocked = sessionStorage.getItem("feedbackViewerUnlocked") === "1";
-      fbAuthBox.classList.toggle("hidden", unlocked);
-      fbMessagesBox.classList.toggle("hidden", !unlocked);
-      if (unlocked) {
-        loadFeedbackMessages();
-      }
-    }
-
-    document.getElementById("toggleFeedbackViewerBtn").addEventListener("click", () => {
-      feedbackViewerPanel.classList.toggle("hidden");
-      refreshFeedbackViewerUI();
-    });
-
-    document.getElementById("fbViewerUnlockBtn").addEventListener("click", async () => {
-      const pass = document.getElementById("fbViewerPassInput").value;
-      const errEl = document.getElementById("fbViewerErr");
-      if (pass === FEEDBACK_VIEWER_PASSCODE) {
-        sessionStorage.setItem("feedbackViewerUnlocked", "1");
-        document.getElementById("fbViewerPassInput").value = "";
-        errEl.textContent = "";
-        refreshFeedbackViewerUI();
-      } else {
-        errEl.textContent = "මුරපදය වැරදියි.";
-      }
-    });
-
-    document.getElementById("fbLockBtn").addEventListener("click", () => {
-      sessionStorage.removeItem("feedbackViewerUnlocked");
-      document.getElementById("fbListContainer").innerHTML = "";
-      document.getElementById("fbListStatus").textContent = "";
-      refreshFeedbackViewerUI();
-    });
-
-    async function loadFeedbackMessages() {
-      const listEl = document.getElementById("fbListContainer");
-      const statusEl = document.getElementById("fbListStatus");
-      statusEl.classList.remove("error");
-      statusEl.textContent = "අදහස් පූරණය වෙමින් පවතී...";
-      listEl.innerHTML = "";
-
-      try {
-        const snap = await getDocs(collection(db, "parent_feedback"));
-        const items = [];
-        snap.forEach((d) => items.push(d.data()));
-        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-
-        if (items.length === 0) {
-          statusEl.textContent = "තවම අදහස් හෝ යෝජනා ලැබී නැත.";
-          return;
-        }
-
-        statusEl.textContent = `මුළු අදහස් සංඛ්‍යාව: ${items.length}`;
-        listEl.innerHTML = items.map((item) => {
-          const dateStr = item.createdAt
-            ? new Date(item.createdAt).toLocaleString("si-LK")
-            : "";
-          return `
-            <div class="feedback-item">
-              <div class="feedback-meta">${item.sender || "නම සඳහන් කර නැත"}${dateStr ? ` • ${dateStr}` : ""}</div>
-              <div class="feedback-msg">${item.message || ""}</div>
-            </div>
-          `;
-        }).join("");
-      } catch (err) {
-        console.error(err);
-        statusEl.classList.add("error");
-        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
-      }
-    }
 
     loadSchoolInfo();
   </script>
