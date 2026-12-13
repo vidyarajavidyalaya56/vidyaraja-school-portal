@@ -257,7 +257,6 @@
     </div>
 
     <div id="dashboardContent" class="hidden">
-      <!-- 1. Year, Term, Class & Subject Marks Sheet -->
       <div class="section-card print-target" id="marksSectionCard">
         <h2>📊 විභාග ලකුණු Sheet එක (වර්ෂය • වාරය • පන්තිය • විෂය)</h2>
 
@@ -293,7 +292,6 @@
           වර්ෂය: 2026 | වාරය: 1 වන වාරය | පන්තිය: 6A | විෂය: -
         </div>
 
-        <!-- Step-by-step Admission No -> Auto Name -> Mark Box -> Next Add -->
         <div class="quick-entry-box no-print">
           <div style="font-size:14px;font-weight:bold;color:#14532d;margin-bottom:10px;">
             ✍️ ශිෂ්‍යයාගේ ලකුණ ඇතුළත් කිරීම
@@ -302,11 +300,11 @@
           <div class="form-grid">
             <div class="field">
               <label for="entryAdmInput">1. ඇතුළත් වීමේ අංකය (Type කරන්න)</label>
-              <input id="entryAdmInput" type="text" placeholder="උදා: 2026001" autocomplete="off" />
+              <input id="entryAdmInput" type="text" placeholder="උදා: 11780" autocomplete="off" />
               <div id="admLookupStatus" class="auto-badge"></div>
             </div>
             <div class="field">
-              <label for="entryNameInput">2. ශිෂ්‍යයාගේ නම (පරණ sheet එකෙන් Auto එයි / අලුත් නම් ලියන්න)</label>
+              <label for="entryNameInput">2. ශිෂ්‍යයාගේ නම (පරණ සීට් එකෙන් Auto එයි / අලුත් නම් ලියන්න)</label>
               <input id="entryNameInput" type="text" placeholder="ශිෂ්‍යයාගේ නම" />
             </div>
           </div>
@@ -321,7 +319,6 @@
           </div>
         </div>
 
-        <!-- Marks Table -->
         <div class="table-wrap">
           <table class="sheet-table" id="marksEntryTable">
             <thead>
@@ -344,7 +341,6 @@
         <div id="marksSheetStatus" class="status"></div>
       </div>
 
-      <!-- 2. Timetable & Cleaning Chart Editor -->
       <div class="section-card no-print">
         <h2>📅 පන්ති කාලසටහන Edit / Save</h2>
         <div class="field">
@@ -361,7 +357,6 @@
         <div id="tSaveCleaningStatus" class="status"></div>
       </div>
 
-      <!-- 3. Add Past / Practice Papers -->
       <div class="section-card no-print">
         <h2>📄 නව Paper / Document එකතු කරන්න</h2>
         <div class="form-grid">
@@ -393,7 +388,6 @@
         <div id="tAddResStatus" class="status"></div>
       </div>
 
-      <!-- 4. School Vision, Mission, Emblem & Contact -->
       <div class="section-card no-print">
         <h2>🏫 පාසලේ දැක්ම, මෙහෙවර, ලාංඡනය සහ සම්බන්ධතා Edit</h2>
         <div class="field">
@@ -426,7 +420,6 @@
         <div id="tSaveSchoolStatus" class="status"></div>
       </div>
 
-      <!-- 5. Private Messages Viewers (Principal1224 & Techer1224) -->
       <div class="section-card no-print" style="margin-bottom:0;">
         <h2>🔒 පෞද්ගලික අදහස් හා පණිවිඩ බැලීම</h2>
         <div class="form-grid">
@@ -641,15 +634,13 @@
 
     let currentTimetable = makeEmptyGrid();
     let currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
-    // Current selection sheet: { [admissionNo]: { admissionNo, name, scores: { [subject]: value } } }
     let studentsByAdm = {};
-    // Directory across past sheets/terms/years for auto-filling student names by admissionNo
     let nameDirectoryByAdm = {};
 
     function indexNamesFromStudentsMap(mapObj) {
       if (!mapObj || typeof mapObj !== "object") return;
       Object.values(mapObj).forEach((st) => {
-        if (st && st.admissionNo && st.name && String(st.name).trim()) {
+        if (st && st.admissionNo !== undefined && st.name && String(st.name).trim()) {
           nameDirectoryByAdm[String(st.admissionNo).trim()] = String(st.name).trim();
         }
       });
@@ -671,8 +662,7 @@
       }
     }
 
-    // Auto-fill student name when Admission No is typed
-    entryAdmInput.addEventListener("input", () => {
+    function handleAdmissionLookup() {
       const adm = entryAdmInput.value.trim();
       if (!adm) {
         admLookupStatus.textContent = "";
@@ -690,12 +680,15 @@
           entryMarkInput.value = existingScore;
           admLookupStatus.textContent = `✔ නම හමුවිය (${knownName}) • දැනට ලකුණ: ${existingScore}`;
         } else {
-          admLookupStatus.textContent = `✔ පරණ සීට් එකෙන් නම හමුවිය: ${knownName}`;
+          admLookupStatus.textContent = `✔ සීට් එකෙන් නම හමුවිය: ${knownName}`;
         }
       } else {
-        admLookupStatus.textContent = "අලුත් ඇතුළත් වීමේ අංකයකි — නම ඇතුළත් කරන්න";
+        admLookupStatus.textContent = "මෙම අංකයට සීට් එකේ නමක් තවම නැත — නම ඇතුළත් කරන්න";
       }
-    });
+    }
+
+    entryAdmInput.addEventListener("input", handleAdmissionLookup);
+    entryAdmInput.addEventListener("change", handleAdmissionLookup);
 
     function updateBannerAndHeader() {
       const y = yearSelect.value;
@@ -747,7 +740,6 @@
       }).join("");
     }
 
-    // Add current student's mark to sheet and move ready for next student
     document.getElementById("nextAddMarkBtn").addEventListener("click", () => {
       const adm = entryAdmInput.value.trim();
       const name = entryNameInput.value.trim() || nameDirectoryByAdm[adm] || "";
@@ -924,13 +916,23 @@
       renderCleaningEditor();
       await loadMarksForSelection();
       await buildNameDirectoryForClass(cls);
+      if (entryAdmInput.value.trim()) handleAdmissionLookup();
     }
 
     document.getElementById("reloadClassDataBtn").addEventListener("click", loadSelectedClassWorkspace);
     classSelect.addEventListener("change", loadSelectedClassWorkspace);
-    yearSelect.addEventListener("change", loadMarksForSelection);
-    termSelect.addEventListener("change", loadMarksForSelection);
-    subjectSelect.addEventListener("change", renderMarksEntryTable);
+    yearSelect.addEventListener("change", async () => {
+      await loadMarksForSelection();
+      if (entryAdmInput.value.trim()) handleAdmissionLookup();
+    });
+    termSelect.addEventListener("change", async () => {
+      await loadMarksForSelection();
+      if (entryAdmInput.value.trim()) handleAdmissionLookup();
+    });
+    subjectSelect.addEventListener("change", () => {
+      renderMarksEntryTable();
+      if (entryAdmInput.value.trim()) handleAdmissionLookup();
+    });
 
     document.getElementById("tSaveTimetableBtn").addEventListener("click", async () => {
       const cls = classSelect.value;
