@@ -15,7 +15,7 @@
       color: #1f2922;
     }
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: auto;
       background: #ffffff;
       padding: 22px 18px;
@@ -73,7 +73,7 @@
     }
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 10px;
     }
     .field { margin-bottom: 10px; }
@@ -100,7 +100,7 @@
       gap: 10px;
       margin-top: 10px;
     }
-    .save-btn, .view-btn, .pdf-btn, .excel-btn, .next-btn, .send-notice-btn {
+    .save-btn, .view-btn, .pdf-btn, .excel-btn, .send-notice-btn {
       padding: 10px 16px;
       font-family: inherit;
       font-size: 14px;
@@ -120,8 +120,6 @@
     .view-btn:hover { background: #0a3b3f; }
     .pdf-btn { background: #7c2d12; }
     .pdf-btn:hover { background: #5c200b; }
-    .next-btn { background: #1d4ed8; }
-    .next-btn:hover { background: #1e40af; }
 
     .recent-notices-box {
       margin-top: 14px;
@@ -163,19 +161,29 @@
       font-weight: bold;
       color: #14532d;
     }
-    .quick-entry-box {
+    .excel-upload-box {
       background: #ffffff;
-      border: 1.5px solid #9ab3a2;
+      border: 2px dashed #047857;
       border-radius: 10px;
       padding: 14px;
       margin-top: 12px;
     }
-    .auto-badge {
+    .helper-note {
       font-size: 12px;
-      color: #0f5257;
+      color: #374151;
+      margin-top: 6px;
+      line-height: 1.45;
+    }
+    .missing-adm-badge {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+      font-size: 11px;
       font-weight: bold;
-      margin-top: 4px;
-      min-height: 16px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 4px;
     }
 
     .table-wrap {
@@ -188,7 +196,7 @@
     table.sheet-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 620px;
+      min-width: 660px;
       font-size: 13px;
     }
     table.sheet-table th,
@@ -206,6 +214,16 @@
       background: #f2f7f3;
       color: #14532d;
       white-space: nowrap;
+    }
+    table.sheet-table input.adm-edit-cell {
+      width: 125px;
+      padding: 5px 7px;
+      font-size: 13px;
+      font-weight: bold;
+      border: 1.5px solid #d97706;
+      background: #fffbeb;
+      border-radius: 5px;
+      text-align: center;
     }
     table.sheet-table input.mark-cell {
       width: 95px;
@@ -259,6 +277,7 @@
       font-weight: 600;
       color: #14532d;
       margin-top: 8px;
+      white-space: pre-line;
     }
     .error { color: #c5221f; }
     .hidden { display: none; }
@@ -268,7 +287,8 @@
       .container { box-shadow: none; border: none; max-width: 100%; }
       .top-bar, .no-print { display: none !important; }
       .section-card.print-target { border: none; background: #ffffff; padding: 0; }
-      table.sheet-table input.mark-cell { border: none; background: transparent; font-weight: bold; }
+      table.sheet-table input.mark-cell,
+      table.sheet-table input.adm-edit-cell { border: none; background: transparent; font-weight: bold; }
     }
   </style>
 </head>
@@ -299,7 +319,7 @@
     </div>
 
     <div id="dashboardContent" class="hidden">
-      <!-- 1. SEND NOTICES FIRST (Most Frequent Action) -->
+      <!-- 1. SEND NOTICES FIRST -->
       <div class="notice-card no-print" id="sendNoticeSection">
         <h2 style="color:#0f5257;font-size:19px;">📢 නිවේදන යැවීම (Send Notices)</h2>
 
@@ -337,9 +357,9 @@
         </div>
       </div>
 
-      <!-- 2. MARKS SHEET BELOW NOTICES -->
+      <!-- 2. BULK EXCEL UPLOAD & MARKS MANAGEMENT -->
       <div class="section-card print-target" id="marksSectionCard">
-        <h2>📊 විභාග ලකුණු Sheet එක (වර්ෂය • වාරය • පන්තිය • විෂය)</h2>
+        <h2>📊 විභාග ලකුණු Excel Upload & Auto-Save (වර්ෂය • වාරය • පන්තිය • විෂය)</h2>
 
         <div class="form-grid no-print">
           <div class="field">
@@ -356,48 +376,30 @@
             <select id="markTermSelect">
               <option value="1 වන වාරය">1 වන වාරය</option>
               <option value="2 වන වාරය">2 වන වාරය</option>
-              <option value="3 වන වාරය">3 වන වාරය</option>
+              <option value="3 වන වාරය" selected>3 වන වාරය</option>
             </select>
           </div>
           <div class="field">
-            <label for="teacherClassSelect">පන්තිය (Class)</label>
+            <label for="teacherClassSelect">පන්තිය (Class — පරීක්ෂා කිරීමට)</label>
             <select id="teacherClassSelect"></select>
           </div>
           <div class="field">
-            <label for="markSubjectSelect">විෂය (Subject)</label>
+            <label for="markSubjectSelect">විෂය (Subject — පරීක්ෂා කිරීමට)</label>
             <select id="markSubjectSelect"></select>
           </div>
         </div>
 
-        <div id="sheetMetaBanner" class="sheet-banner">
-          වර්ෂය: 2026 | වාරය: 1 වන වාරය | පන්තිය: 6A | විෂය: -
+        <div class="excel-upload-box no-print">
+          <label for="excelMarksFileInput">📥 සම්පූර්ණ වාර විභාග Excel Sheet එක (.xlsx) එකවර Upload කරන්න</label>
+          <input id="excelMarksFileInput" type="file" accept=".xlsx,.xls,.csv" />
+          <div class="helper-note">
+            • ෆයිල් එක තේරූ සැණින් සියලුම පන්ති ෂීට් (`6A`, `6B`, `7A`... `12A`) කියවා තෝරා ඇති <strong>වර්ෂය</strong> සහ <strong>වාරය</strong> යටතේ ස්වයංක්‍රීයව (Auto-Save) සේව් වේ.<br />
+            • ඇතුළත් වීමේ අංකය (Admission Number) නැති ශිෂ්‍යයින් පහත වගුවේ කහ පැහැයෙන් පෙන්වන අතර, එම තීරුවේ අංකය ඇතුළත් කර <strong>"💾 සියලු ලකුණු හා අංක Save / Update කරන්න"</strong> එබූ විට අදාළ අංකය යටතේ Update වේ.
+          </div>
         </div>
 
-        <div class="quick-entry-box no-print">
-          <div style="font-size:14px;font-weight:bold;color:#14532d;margin-bottom:10px;">
-            ✍️ ශිෂ්‍යයාගේ ලකුණ ඇතුළත් කිරීම
-          </div>
-
-          <div class="form-grid">
-            <div class="field">
-              <label for="entryAdmInput">1. ඇතුළත් වීමේ අංකය (Type කරන්න)</label>
-              <input id="entryAdmInput" type="text" placeholder="උදා: 11780" autocomplete="off" />
-              <div id="admLookupStatus" class="auto-badge"></div>
-            </div>
-            <div class="field">
-              <label for="entryNameInput">2. ශිෂ්‍යයාගේ නම (පරණ සීට් එකෙන් Auto එයි / අලුත් නම් ලියන්න)</label>
-              <input id="entryNameInput" type="text" placeholder="ශිෂ්‍යයාගේ නම" />
-            </div>
-          </div>
-
-          <div class="field" style="max-width:260px;">
-            <label for="entryMarkInput">3. ලකුණ ඇතුළත් කරන්න</label>
-            <input id="entryMarkInput" type="text" placeholder="උදා: 82 හෝ ab" />
-          </div>
-
-          <div class="btn-row">
-            <button type="button" class="next-btn" id="nextAddMarkBtn">➕ ඊළඟට ඇඩ් කරමු</button>
-          </div>
+        <div id="sheetMetaBanner" class="sheet-banner">
+          වර්ෂය: 2026 | වාරය: 3 වන වාරය | පන්තිය: 6A | විෂය: -
         </div>
 
         <div class="table-wrap">
@@ -415,7 +417,7 @@
         </div>
 
         <div class="btn-row no-print">
-          <button type="button" class="save-btn" id="saveSubjectMarksBtn">💾 සියලු ලකුණු Save කරන්න</button>
+          <button type="button" class="save-btn" id="saveSubjectMarksBtn">💾 සියලු ලකුණු හා අංක Save / Update කරන්න</button>
           <button type="button" class="excel-btn" id="downloadFullSheetBtn">📥 Full Sheet Download (.xlsx)</button>
           <button type="button" class="pdf-btn" id="downloadMarksPdfBtn">📄 PDF Download කරන්න</button>
           <button type="button" class="view-btn" id="reloadClassDataBtn">🔄 දත්ත නැවත පූරණය</button>
@@ -440,9 +442,9 @@
         <div id="tSaveCleaningStatus" class="status"></div>
       </div>
 
-      <!-- 4. Add Past / Practice Papers -->
+      <!-- 4. Add Past / Practice Papers (PDF or JPG/PNG Upload) -->
       <div class="section-card no-print">
-        <h2>📄 නව Paper / Document එකතු කරන්න</h2>
+        <h2>📄 නව Paper / Document එකතු කරන්න (PDF හෝ JPG/PNG)</h2>
         <div class="form-grid">
           <div class="field">
             <label for="tResCategory">වර්ගය</label>
@@ -456,19 +458,22 @@
             <select id="tResTerm">
               <option value="1">1 වන වාරය</option>
               <option value="2">2 වන වාරය</option>
-              <option value="3">3 වන වාරය</option>
+              <option value="3" selected>3 වන වාරය</option>
             </select>
           </div>
           <div class="field">
             <label for="tResTitle">මාතෘකාව</label>
-            <input id="tResTitle" type="text" placeholder="උදා: ගණිතය - 1 වන වාරය" />
+            <input id="tResTitle" type="text" placeholder="උදා: ගණිතය - 3 වන වාරය" />
           </div>
           <div class="field">
-            <label for="tResUrl">Link (URL)</label>
-            <input id="tResUrl" type="url" placeholder="https://..." />
+            <label for="tResFile">PDF හෝ JPG/PNG ෆයිල් එක තෝරන්න</label>
+            <input id="tResFile" type="file" accept=".pdf,image/jpeg,image/png,image/webp" />
           </div>
         </div>
-        <button type="button" class="save-btn" id="tAddResBtn">Save කරන්න</button>
+        <div class="helper-note">
+          • PDF හෝ JPG/PNG ෆයිල් එකක් තෝරන්න (සාමාන්‍යයෙන් 700KB ට අඩු ෆයිල් ඩේටාබේස් එකට කෙලින්ම සේව් වේ).
+        </div>
+        <button type="button" class="save-btn" id="tAddResBtn" style="margin-top:8px;">Upload & Save කරන්න</button>
         <div id="tAddResStatus" class="status"></div>
       </div>
 
@@ -644,6 +649,72 @@
       return AL_SUBJECTS;
     }
 
+    function normalizeSubjectName(rawHeader, cls) {
+      const clean = String(rawHeader || "").replace(/\s+/g, " ").trim().toLowerCase();
+      const subs = getSubjectsForClass(cls);
+      const findSub = (needle) => subs.find((s) => s.toLowerCase().includes(needle.toLowerCase()));
+
+      if (!clean) return "";
+      if (clean.includes("maths") || clean.includes("ගණිත") || clean.includes("mathematics")) {
+        return findSub("ගණිත") || "ගණිතය (Mathematics)";
+      }
+      if (clean.includes("science") || clean.includes("විද්‍යාව") || clean.includes("úoHdj")) {
+        return findSub("විද්‍යාව") || "විද්‍යාව (Science)";
+      }
+      if (clean.includes("sinhala") || clean.includes("සිංහල") || clean.includes("isxy")) {
+        return findSub("සිංහල") || "සිංහල (Sinhala)";
+      }
+      if (clean.includes("english") || clean.includes("ඉංග්‍රීසි")) {
+        return findSub("ඉංග්‍රීසි") || "ඉංග්‍රීසි (English)";
+      }
+      if (clean.includes("buddhism") || clean.includes("බුද්ධ") || clean.includes("fn!oaO")) {
+        return findSub("බුද්ධ") || "බුද්ධ ධර්මය (Buddhism)";
+      }
+      if (clean.includes("history") || clean.includes("ඉතිහාස") || clean.includes("b;sydih")) {
+        return findSub("ඉතිහාස") || "ඉතිහාසය (History)";
+      }
+      if (clean.includes("civic") || clean.includes("පුරවැසි")) {
+        return findSub("පුරවැසි") || "පුරවැසි අධ්‍යාපනය (CiviEd.)";
+      }
+      if (clean.includes("geography") || clean.includes("භූගෝල") || clean.includes("n+f.da,")) {
+        return findSub("භූගෝල") || "භූගෝල විද්‍යාව (Geography)";
+      }
+      if (clean.includes("health") || clean.includes("සෞඛ්‍ය")) {
+        return findSub("සෞඛ්‍ය") || "සෞඛ්‍ය හා ශාරීරික අධ්‍යාපනය (Hea.Phy.Ed.)";
+      }
+      if (clean.includes("p.t.s") || clean.includes("pts") || clean.includes("ප්‍රා.තා.කු") || clean.includes("තාක්ෂණ")) {
+        return findSub("PTS") || findSub("තාක්ෂණ") || "ප්‍රායෝගික හා තාක්ෂණික කුසලතා (PTS / Tech for Life)";
+      }
+      if (clean.includes("tamil") || clean.includes("දෙමළ")) {
+        return findSub("දෙමළ") || "දෙමළ (Tamil)";
+      }
+      if (clean.includes("ict") || clean.includes("තොරතරු")) {
+        return findSub("ICT") || "ICT";
+      }
+      if (clean.includes("art") || clean.includes("චිත්‍ර") || clean.includes("ñ;%")) {
+        return findSub("චිත්‍ර") || findSub("Art") || "චිත්‍ර කලාව";
+      }
+      if (clean.includes("danc") || clean.includes("නැටුම්") || clean.includes("නර්තන") || clean.includes("k¾;kh")) {
+        return findSub("නර්තන") || findSub("සෞන්දර්ය") || "නර්තනය";
+      }
+      if (clean.includes("music") || clean.includes("සංගීත") || clean.includes("ix.s;h")) {
+        return findSub("සංගීත") || findSub("සෞන්දර්ය") || "සංගීතය";
+      }
+      if (clean.includes("drama") || clean.includes("නාට්‍ය") || clean.includes("kdgH")) {
+        return findSub("සෞන්දර්ය") || "නාට්‍ය හා රංග කලාව";
+      }
+      if (clean.includes("business") || clean.includes("ව්‍යාපාර") || clean.includes("jHdmdr")) {
+        return findSub("ව්‍යවසායකත්ව") || "ව්‍යවසායකත්ව අධ්‍යයනය";
+      }
+      if (clean.includes("account") || clean.includes(".sKqïlrkh")) {
+        return "Account";
+      }
+      if (clean.includes("git")) {
+        return "GIT";
+      }
+      return String(rawHeader || "").replace(/\s+/g, " ").trim();
+    }
+
     function makeEmptyGrid() {
       const grid = {};
       for (let p = 1; p <= 8; p++) grid[p] = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
@@ -689,10 +760,6 @@
     const classSelect = document.getElementById("teacherClassSelect");
     const subjectSelect = document.getElementById("markSubjectSelect");
     const noticeTargetClass = document.getElementById("noticeTargetClass");
-    const entryAdmInput = document.getElementById("entryAdmInput");
-    const entryNameInput = document.getElementById("entryNameInput");
-    const entryMarkInput = document.getElementById("entryMarkInput");
-    const admLookupStatus = document.getElementById("admLookupStatus");
 
     const allClasses = [];
     for (let grade = 1; grade <= 13; grade++) {
@@ -787,144 +854,184 @@
       }
     }
 
-    function getRecordKey() {
-      return `${yearSelect.value}_${termSelect.value}_${classSelect.value}`;
+    function getRecordKey(yr = yearSelect.value, trm = termSelect.value, cls = classSelect.value) {
+      return `${yr}_${trm}_${cls}`;
     }
 
     let currentTimetable = makeEmptyGrid();
     let currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
-    let studentsByAdm = {};
-    let nameDirectoryByAdm = {};
+    let studentsByKey = {}; // keyed by admissionNo OR TEMP_<sheet>_<row> when admissionNo is missing
 
-    const ADM_KEYS = ["admissionNo", "admission_no", "admNo", "adm_no", "admission", "adm", "indexNo", "index_no", "regNo", "reg_no", "id"];
-    const NAME_KEYS = ["name", "studentName", "student_name", "fullName", "full_name", "pupilName", "pupil_name"];
-
-    function extractNameFromObject(obj) {
-      if (!obj || typeof obj !== "object") return "";
-      for (const k of NAME_KEYS) {
-        if (typeof obj[k] === "string" && obj[k].trim()) {
-          return obj[k].trim();
-        }
-      }
-      return "";
+    function parseScoreValue(rawVal) {
+      if (rawVal === undefined || rawVal === null) return undefined;
+      const str = String(rawVal).trim();
+      if (str === "") return undefined;
+      const num = Number(str);
+      return Number.isNaN(num) ? str : num;
     }
 
-    function extractAdmFromObject(obj, fallbackKey = "") {
-      if (obj && typeof obj === "object") {
-        for (const k of ADM_KEYS) {
-          if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
-            return String(obj[k]).trim();
+    function parseSheetToStudentsMap(ws, sheetName) {
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+      if (!rows || rows.length < 6) return {};
+
+      // Row index 3 (Excel row 4) has subject headers; Row index 4 (Excel row 5) has M / G subheaders
+      const headerRow = rows[3] || [];
+      const subHeaderRow = rows[4] || [];
+
+      const subjectColMap = []; // { colIdx, subjectName }
+      for (let c = 3; c < headerRow.length; c++) {
+        const hText = String(headerRow[c] || "").trim();
+        const subH = String(subHeaderRow[c] || "").trim().toUpperCase();
+        const lowerH = hText.toLowerCase();
+
+        if (!hText) continue;
+        if (
+          lowerH.includes("total") || lowerH.includes("මුළු") ||
+          lowerH.includes("average") || lowerH.includes("සාමාන්‍ය") ||
+          lowerH.includes("position") || lowerH.includes("ස්ථානය") ||
+          lowerH.includes("grades") || lowerH.includes("සාමාර්ථ")
+        ) {
+          break;
+        }
+        if (subH && subH !== "M") continue;
+
+        const mappedSubj = normalizeSubjectName(hText, sheetName);
+        if (mappedSubj) {
+          subjectColMap.push({ colIdx: c, subjectName: mappedSubj });
+        }
+      }
+
+      const map = {};
+      let tempCounter = 1;
+
+      for (let r = 5; r < rows.length; r++) {
+        const row = rows[r] || [];
+        const rawAdm = row[1];
+        const rawName = row[2];
+        const name = String(rawName || "").trim();
+        const adm = rawAdm !== undefined && rawAdm !== null ? String(rawAdm).trim() : "";
+
+        if (!name) continue;
+        if (/total|average|මුළු|සාමාන්‍ය/i.test(name)) continue;
+
+        const scores = {};
+        let hasAnyScore = false;
+        subjectColMap.forEach(({ colIdx, subjectName }) => {
+          const parsed = parseScoreValue(row[colIdx]);
+          if (parsed !== undefined) {
+            scores[subjectName] = parsed;
+            hasAnyScore = true;
           }
-        }
+        });
+
+        // Skip completely empty tail rows
+        if (!adm && !hasAnyScore) continue;
+
+        const key = adm ? adm : `TEMP_${sheetName}_${r + 1}_${tempCounter++}`;
+        map[key] = {
+          key,
+          admissionNo: adm,
+          name,
+          scores
+        };
       }
-      if (fallbackKey && /^\d{2,}$/.test(String(fallbackKey).trim())) {
-        return String(fallbackKey).trim();
-      }
-      return "";
+
+      return map;
     }
 
-    function recordFoundName(adm, name, sourceLabel) {
-      const cleanAdm = String(adm || "").trim();
-      const cleanName = String(name || "").trim();
-      if (!cleanAdm || !cleanName) return;
-      if (!nameDirectoryByAdm[cleanAdm]) {
-        nameDirectoryByAdm[cleanAdm] = { name: cleanName, source: sourceLabel };
-      }
-    }
+    // Bulk Excel Upload & Auto-Save Handler
+    document.getElementById("excelMarksFileInput").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const statusEl = document.getElementById("marksSheetStatus");
+      if (!file) return;
 
-    function scanValueForAdmissionNames(val, sourceLabel, parentKey = "") {
-      if (!val || typeof val !== "object") return;
+      const yr = yearSelect.value;
+      const trm = termSelect.value;
 
-      if (Array.isArray(val)) {
-        val.forEach((item, idx) => scanValueForAdmissionNames(item, sourceLabel, String(idx)));
-        return;
-      }
+      statusEl.classList.remove("error");
+      statusEl.textContent = `Excel ෆයිල් එක කියවමින් සේව් කරමින් පවතී (${yr} • ${trm})...`;
 
-      const admHere = extractAdmFromObject(val, parentKey);
-      const nameHere = extractNameFromObject(val);
-      if (admHere && nameHere) {
-        recordFoundName(admHere, nameHere, sourceLabel);
-      }
+      try {
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer, { type: "array" });
 
-      Object.entries(val).forEach(([k, childVal]) => {
-        if (childVal && typeof childVal === "object") {
-          const childAdm = extractAdmFromObject(childVal, k);
-          const childName = extractNameFromObject(childVal);
-          if (childAdm && childName) {
-            recordFoundName(childAdm, childName, sourceLabel);
+        let savedClassesCount = 0;
+        let totalStudentsCount = 0;
+        let missingAdmCount = 0;
+
+        for (const sName of wb.sheetnames) {
+          const cleanClass = String(sName || "").trim();
+          const ws = wb.Sheets[sName];
+          const parsedStudents = parseSheetToStudentsMap(ws, cleanClass);
+          const studentKeys = Object.keys(parsedStudents);
+          if (studentKeys.length === 0) continue;
+
+          // Merge with existing Firestore data for this class/year/term if present
+          const docRef = doc(db, "class_marks_sheet", getRecordKey(yr, trm, cleanClass));
+          const existingSnap = await getDoc(docRef);
+          const mergedStudents = {};
+
+          if (existingSnap.exists() && existingSnap.data().students) {
+            Object.entries(existingSnap.data().students).forEach(([k, v]) => {
+              mergedStudents[k] = {
+                key: k,
+                admissionNo: v.admissionNo || (k.startsWith("TEMP_") ? "" : k),
+                name: v.name || "",
+                scores: { ...(v.scores || {}) }
+              };
+            });
           }
-          scanValueForAdmissionNames(childVal, sourceLabel, k);
-        }
-      });
-    }
 
-    async function scanAllFirestoreCollectionsForNames() {
-      nameDirectoryByAdm = {};
-      indexNamesFromCurrentMap();
-
-      const candidateCollections = [
-        "class_marks_sheet",
-        "marks",
-        "student_marks",
-        "students",
-        "sheets",
-        "exam_marks",
-        "term_marks",
-        "records",
-        "class_students",
-        "admissions"
-      ];
-
-      for (const colName of candidateCollections) {
-        try {
-          const snap = await getDocs(collection(db, colName));
-          snap.forEach((docSnap) => {
-            scanValueForAdmissionNames(docSnap.data(), `${colName}/${docSnap.id}`, docSnap.id);
+          studentKeys.forEach((k) => {
+            const incoming = parsedStudents[k];
+            if (!incoming.admissionNo) {
+              missingAdmCount++;
+            }
+            const targetKey = incoming.admissionNo || k;
+            if (!mergedStudents[targetKey]) {
+              mergedStudents[targetKey] = {
+                key: targetKey,
+                admissionNo: incoming.admissionNo,
+                name: incoming.name,
+                scores: { ...incoming.scores }
+              };
+            } else {
+              if (incoming.name) mergedStudents[targetKey].name = incoming.name;
+              if (incoming.admissionNo) mergedStudents[targetKey].admissionNo = incoming.admissionNo;
+              mergedStudents[targetKey].scores = {
+                ...(mergedStudents[targetKey].scores || {}),
+                ...incoming.scores
+              };
+            }
           });
-        } catch (err) {
-          // Ignore collections that don't exist or aren't readable
+
+          await setDoc(docRef, {
+            year: yr,
+            term: trm,
+            className: cleanClass,
+            students: mergedStudents,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+
+          savedClassesCount++;
+          totalStudentsCount += studentKeys.length;
         }
+
+        await loadMarksForSelection();
+        statusEl.textContent =
+          `✅ සාර්ථකව Auto-Save විය! (${yr} • ${trm})\n` +
+          `• සේව් වූ පන්ති: ${savedClassesCount} | ශිෂ්‍ය වාර්තා: ${totalStudentsCount}\n` +
+          (missingAdmCount > 0
+            ? `⚠️ Admission Number නැති ශිෂ්‍යයින් ${missingAdmCount} දෙනෙකු සිටී — වගුවේ අංකය ඇතුළත් කර "Save / Update" කරන්න.`
+            : `✔ සියලුම ශිෂ්‍යයින්ගේ Admission Number ඇතුළත් කර ඇත.`);
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `Excel Upload දෝෂයක්: ${err.message || err}`;
+      } finally {
+        e.target.value = "";
       }
-    }
-
-    function indexNamesFromCurrentMap() {
-      if (!studentsByAdm || typeof studentsByAdm !== "object") return;
-      Object.values(studentsByAdm).forEach((st) => {
-        if (st && st.admissionNo && st.name) {
-          recordFoundName(st.admissionNo, st.name, "current_sheet");
-        }
-      });
-    }
-
-    function handleAdmissionLookup() {
-      const adm = entryAdmInput.value.trim();
-      if (!adm) {
-        admLookupStatus.textContent = "";
-        return;
-      }
-
-      const currentRow = studentsByAdm[adm];
-      const dirEntry = nameDirectoryByAdm[adm];
-      const knownName = (currentRow && currentRow.name) || (dirEntry && dirEntry.name) || "";
-
-      if (knownName) {
-        entryNameInput.value = knownName;
-        const subj = subjectSelect.value;
-        const existingScore = currentRow && currentRow.scores ? currentRow.scores[subj] : undefined;
-        const srcText = (dirEntry && dirEntry.source) ? ` [${dirEntry.source}]` : "";
-        if (existingScore !== undefined && existingScore !== "") {
-          entryMarkInput.value = existingScore;
-          admLookupStatus.textContent = `✔ නම හමුවිය (${knownName})${srcText} • දැනට ලකුණ: ${existingScore}`;
-        } else {
-          admLookupStatus.textContent = `✔ පරණ සීට් එකෙන් නම හමුවිය: ${knownName}${srcText}`;
-        }
-      } else {
-        admLookupStatus.textContent = "මෙම අංකයට සීට් එකේ නමක් තවම නැත — නම ඇතුළත් කරන්න";
-      }
-    }
-
-    entryAdmInput.addEventListener("input", handleAdmissionLookup);
-    entryAdmInput.addEventListener("change", handleAdmissionLookup);
+    });
 
     function updateBannerAndHeader() {
       const y = yearSelect.value;
@@ -940,15 +1047,25 @@
       updateBannerAndHeader();
       const subj = subjectSelect.value;
       const tbody = document.getElementById("marksEntryBody");
-      const list = Object.values(studentsByAdm).sort((a, b) =>
-        String(a.admissionNo).localeCompare(String(b.admissionNo), undefined, { numeric: true })
-      );
+
+      const list = Object.entries(studentsByKey)
+        .map(([k, st]) => ({
+          key: k,
+          admissionNo: st.admissionNo || "",
+          name: st.name || "",
+          scores: st.scores || {}
+        }))
+        .sort((a, b) => {
+          if (!a.admissionNo && b.admissionNo) return 1;
+          if (a.admissionNo && !b.admissionNo) return -1;
+          return String(a.admissionNo).localeCompare(String(b.admissionNo), undefined, { numeric: true });
+        });
 
       if (list.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="4" style="padding:14px;color:#5b6b60;">
-              තවම ලකුණු ඇතුළත් කර නැත. ඉහත ඇතුළත් වීමේ අංකය සහ ලකුණ දමා "ඊළඟට ඇඩ් කරමු" ඔබන්න.
+              තවම දත්ත නැත. ඉහළින් Excel ෆයිල් එක Upload කරන්න.
             </td>
           </tr>
         `;
@@ -956,17 +1073,27 @@
       }
 
       tbody.innerHTML = list.map((st, idx) => {
-        const val = (st.scores && st.scores[subj] !== undefined) ? st.scores[subj] : "";
+        const val = st.scores[subj] !== undefined ? st.scores[subj] : "";
+        const admCellHtml = st.admissionNo
+          ? `<span class="adm-col">${st.admissionNo}</span>`
+          : `<input
+               type="text"
+               class="adm-edit-cell"
+               data-key="${String(st.key).replace(/"/g, "&quot;")}"
+               value=""
+               placeholder="Adm No ලියන්න"
+             /><span class="missing-adm-badge">නැත</span>`;
+
         return `
           <tr>
             <td>${idx + 1}</td>
-            <td class="adm-col">${st.admissionNo}</td>
+            <td class="adm-col">${admCellHtml}</td>
             <td style="text-align:left;">${st.name || "-"}</td>
             <td>
               <input
                 type="text"
                 class="mark-cell"
-                data-adm="${String(st.admissionNo).replace(/"/g, "&quot;")}"
+                data-key="${String(st.key).replace(/"/g, "&quot;")}"
                 value="${String(val).replace(/"/g, "&quot;")}"
                 placeholder="ලකුණ"
               />
@@ -976,61 +1103,7 @@
       }).join("");
     }
 
-    document.getElementById("nextAddMarkBtn").addEventListener("click", () => {
-      const adm = entryAdmInput.value.trim();
-      const dirEntry = nameDirectoryByAdm[adm];
-      const name = entryNameInput.value.trim() || (dirEntry && dirEntry.name) || "";
-      const rawMark = entryMarkInput.value.trim();
-      const subj = subjectSelect.value;
-      const statusEl = document.getElementById("marksSheetStatus");
-
-      if (!adm) {
-        statusEl.classList.add("error");
-        statusEl.textContent = "කරුණාකර ඇතුළත් වීමේ අංකය ඇතුළත් කරන්න.";
-        entryAdmInput.focus();
-        return;
-      }
-      if (rawMark === "") {
-        statusEl.classList.add("error");
-        statusEl.textContent = "කරුණාකර ශිෂ්‍යයාගේ ලකුණ ඇතුළත් කරන්න.";
-        entryMarkInput.focus();
-        return;
-      }
-
-      const num = Number(rawMark);
-      const parsedScore = Number.isNaN(num) ? rawMark : num;
-
-      if (!studentsByAdm[adm]) {
-        studentsByAdm[adm] = { admissionNo: adm, name, scores: {} };
-      } else {
-        if (name) studentsByAdm[adm].name = name;
-        if (!studentsByAdm[adm].scores) studentsByAdm[adm].scores = {};
-      }
-      studentsByAdm[adm].scores[subj] = parsedScore;
-
-      if (name) {
-        recordFoundName(adm, name, "current_sheet");
-      }
-
-      renderMarksEntryTable();
-
-      statusEl.classList.remove("error");
-      statusEl.textContent = `✔ ${adm} (${name || "නම රහිත"}) — ${subj} ලකුණ: ${parsedScore} Sheet එකට එක් විය. ඊළඟ ළමයාගේ අංකය ඇතුළත් කරන්න.`;
-
-      entryAdmInput.value = "";
-      entryNameInput.value = "";
-      entryMarkInput.value = "";
-      admLookupStatus.textContent = "";
-      entryAdmInput.focus();
-    });
-
-    entryMarkInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        document.getElementById("nextAddMarkBtn").click();
-      }
-    });
-
+    // Save / Update marks and newly filled Admission Numbers
     document.getElementById("saveSubjectMarksBtn").addEventListener("click", async () => {
       const y = yearSelect.value;
       const t = termSelect.value;
@@ -1038,41 +1111,74 @@
       const subj = subjectSelect.value;
       const statusEl = document.getElementById("marksSheetStatus");
 
-      if (!subj) {
-        statusEl.classList.add("error");
-        statusEl.textContent = "කරුණාකර විෂය තෝරන්න.";
-        return;
-      }
-
-      document.querySelectorAll("input.mark-cell").forEach((inp) => {
-        const adm = inp.dataset.adm;
-        const raw = inp.value.trim();
-        if (!studentsByAdm[adm]) {
-          studentsByAdm[adm] = { admissionNo: adm, name: "", scores: {} };
-        }
-        if (!studentsByAdm[adm].scores) studentsByAdm[adm].scores = {};
-        if (raw === "") {
-          delete studentsByAdm[adm].scores[subj];
-        } else {
-          const num = Number(raw);
-          studentsByAdm[adm].scores[subj] = Number.isNaN(num) ? raw : num;
+      const admEdits = {};
+      document.querySelectorAll("input.adm-edit-cell").forEach((inp) => {
+        const typedAdm = inp.value.trim();
+        if (typedAdm) {
+          admEdits[inp.dataset.key] = typedAdm;
         }
       });
 
+      const markEdits = {};
+      document.querySelectorAll("input.mark-cell").forEach((inp) => {
+        markEdits[inp.dataset.key] = inp.value.trim();
+      });
+
+      const updatedMap = {};
+      let newlyAssignedCount = 0;
+
+      Object.entries(studentsByKey).forEach(([oldKey, st]) => {
+        const scores = { ...(st.scores || {}) };
+        if (Object.prototype.hasOwnProperty.call(markEdits, oldKey)) {
+          const parsed = parseScoreValue(markEdits[oldKey]);
+          if (parsed === undefined) {
+            delete scores[subj];
+          } else {
+            scores[subj] = parsed;
+          }
+        }
+
+        let adm = st.admissionNo || "";
+        if (!adm && admEdits[oldKey]) {
+          adm = admEdits[oldKey];
+          newlyAssignedCount++;
+        }
+
+        const finalKey = adm || oldKey;
+        if (updatedMap[finalKey]) {
+          updatedMap[finalKey] = {
+            key: finalKey,
+            admissionNo: adm,
+            name: st.name || updatedMap[finalKey].name || "",
+            scores: { ...(updatedMap[finalKey].scores || {}), ...scores }
+          };
+        } else {
+          updatedMap[finalKey] = {
+            key: finalKey,
+            admissionNo: adm,
+            name: st.name || "",
+            scores
+          };
+        }
+      });
+
+      studentsByKey = updatedMap;
       statusEl.classList.remove("error");
-      statusEl.textContent = `${y} • ${t} • ${c} — ${subj} ලකුණු Save කරමින් පවතී...`;
+      statusEl.textContent = `${y} • ${t} • ${c} දත්ත Save / Update කරමින් පවතී...`;
 
       try {
-        await setDoc(doc(db, "class_marks_sheet", getRecordKey()), {
+        await setDoc(doc(db, "class_marks_sheet", getRecordKey(y, t, c)), {
           year: y,
           term: t,
           className: c,
-          students: studentsByAdm,
+          students: studentsByKey,
           updatedAt: new Date().toISOString()
         }, { merge: true });
 
-        indexNamesFromCurrentMap();
-        statusEl.textContent = `✅ ${y} වර්ෂයේ ${t}, ${c} පන්තියේ "${subj}" විෂයට ලකුණු සාර්ථකව Save විය!`;
+        renderMarksEntryTable();
+        statusEl.textContent =
+          `✅ ${y} • ${t} • ${c} දත්ත සාර්ථකව Save / Update විය!` +
+          (newlyAssignedCount > 0 ? ` (අලුතින් ඇතුළත් කළ Admission Numbers: ${newlyAssignedCount})` : "");
       } catch (err) {
         console.error(err);
         statusEl.classList.add("error");
@@ -1080,8 +1186,33 @@
       }
     });
 
+    // Download current class marks sheet as .xlsx
+    document.getElementById("downloadFullSheetBtn").addEventListener("click", () => {
+      const y = yearSelect.value;
+      const t = termSelect.value;
+      const c = classSelect.value;
+      const subs = getSubjectsForClass(c);
+
+      const rows = Object.values(studentsByKey).map((st, idx) => {
+        const rowObj = {
+          "No": idx + 1,
+          "Admission Number": st.admissionNo || "",
+          "Student Name": st.name || ""
+        };
+        subs.forEach((s) => {
+          rowObj[s] = (st.scores && st.scores[s] !== undefined) ? st.scores[s] : "";
+        });
+        return rowObj;
+      });
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, c);
+      XLSX.writeFile(wb, `${c}_${t}_${y}.xlsx`);
+    });
+
     document.getElementById("downloadMarksPdfBtn").addEventListener("click", () => {
-      document.querySelectorAll("input.mark-cell").forEach((inp) => {
+      document.querySelectorAll("input.mark-cell, input.adm-edit-cell").forEach((inp) => {
         inp.setAttribute("value", inp.value);
       });
       window.print();
@@ -1109,19 +1240,25 @@
     }
 
     async function loadMarksForSelection() {
-      studentsByAdm = {};
+      studentsByKey = {};
       try {
         const snap = await getDoc(doc(db, "class_marks_sheet", getRecordKey()));
         if (snap.exists()) {
           const data = snap.data();
           if (data.students && typeof data.students === "object") {
-            studentsByAdm = data.students;
+            Object.entries(data.students).forEach(([k, v]) => {
+              studentsByKey[k] = {
+                key: k,
+                admissionNo: v.admissionNo || (k.startsWith("TEMP_") ? "" : k),
+                name: v.name || "",
+                scores: v.scores || {}
+              };
+            });
           }
         }
       } catch (err) {
         console.error(err);
       }
-      indexNamesFromCurrentMap();
       renderMarksEntryTable();
     }
 
@@ -1152,24 +1289,13 @@
       renderTimetableEditor();
       renderCleaningEditor();
       await loadMarksForSelection();
-      await scanAllFirestoreCollectionsForNames();
-      if (entryAdmInput.value.trim()) handleAdmissionLookup();
     }
 
     document.getElementById("reloadClassDataBtn").addEventListener("click", loadSelectedClassWorkspace);
     classSelect.addEventListener("change", loadSelectedClassWorkspace);
-    yearSelect.addEventListener("change", async () => {
-      await loadMarksForSelection();
-      if (entryAdmInput.value.trim()) handleAdmissionLookup();
-    });
-    termSelect.addEventListener("change", async () => {
-      await loadMarksForSelection();
-      if (entryAdmInput.value.trim()) handleAdmissionLookup();
-    });
-    subjectSelect.addEventListener("change", () => {
-      renderMarksEntryTable();
-      if (entryAdmInput.value.trim()) handleAdmissionLookup();
-    });
+    yearSelect.addEventListener("change", loadMarksForSelection);
+    termSelect.addEventListener("change", loadMarksForSelection);
+    subjectSelect.addEventListener("change", renderMarksEntryTable);
 
     document.getElementById("tSaveTimetableBtn").addEventListener("click", async () => {
       const cls = classSelect.value;
@@ -1214,33 +1340,60 @@
       }
     });
 
+    // PDF / JPG / PNG File Upload for Past / Practice Papers
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error("ෆයිල් එක කියවීමට නොහැකි විය."));
+        reader.readAsDataURL(file);
+      });
+    }
+
     document.getElementById("tAddResBtn").addEventListener("click", async () => {
       const cls = classSelect.value;
       const category = document.getElementById("tResCategory").value;
       const term = document.getElementById("tResTerm").value;
       const title = document.getElementById("tResTitle").value.trim();
-      const url = document.getElementById("tResUrl").value.trim();
+      const fileInput = document.getElementById("tResFile");
+      const file = fileInput.files && fileInput.files[0];
       const statusEl = document.getElementById("tAddResStatus");
 
-      if (!title || !url) {
-        statusEl.textContent = "මාතෘකාව සහ Link ඇතුළත් කරන්න.";
+      if (!title || !file) {
+        statusEl.classList.add("error");
+        statusEl.textContent = "කරුණාකර මාතෘකාව සහ PDF / JPG / PNG ෆයිල් එක තෝරන්න.";
         return;
       }
-      statusEl.textContent = "Save කරමින් පවතී...";
+
+      const maxBytes = 750 * 1024; // ~750KB safe limit for Firestore document size
+      if (file.size > maxBytes) {
+        statusEl.classList.add("error");
+        statusEl.textContent = `ෆයිල් එක විශාල වැඩියි (${Math.round(file.size / 1024)}KB). කරුණාකර 750KB ට අඩු PDF හෝ JPG/PNG ෆයිල් එකක් තෝරන්න.`;
+        return;
+      }
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = "ෆයිල් එක Upload & Save කරමින් පවතී...";
+
       try {
+        const dataUrl = await readFileAsDataUrl(file);
         await addDoc(collection(db, "class_resources"), {
           className: cls,
           category,
           term: category === "past" ? term : null,
           title,
-          url,
+          url: dataUrl,
+          fileName: file.name,
+          fileType: file.type,
           createdAt: new Date().toISOString()
         });
         document.getElementById("tResTitle").value = "";
-        document.getElementById("tResUrl").value = "";
-        statusEl.textContent = "Save කරන ලදී!";
+        fileInput.value = "";
+        statusEl.textContent = `✅ "${title}" (${file.name}) සාර්ථකව Upload කර Save කරන ලදී!`;
       } catch (err) {
-        statusEl.textContent = `දෝෂයක්: ${err.message}`;
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක්: ${err.message || err}`;
       }
     });
 
