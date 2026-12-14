@@ -6,25 +6,31 @@
   <title>විද්‍යාරාජ විද්‍යාලය — මුල් පිටුව</title>
   <style>
     * { box-sizing: border-box; }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Arial, sans-serif;
       background: #e3ece5;
       margin: 0;
-      padding: 16px;
+      padding: 12px;
       color: #1f2922;
     }
     .container {
+      width: 100%;
       max-width: 1020px;
       margin: auto;
       background: #ffffff;
-      padding: 22px 18px;
+      padding: 18px 14px;
       border-radius: 14px;
       box-shadow: 0 6px 22px rgba(15, 35, 22, 0.12);
       border: 1px solid #c6d4ca;
+      overflow: hidden;
     }
     .school-header {
       text-align: center;
-      font-size: 28px;
+      font-size: 26px;
       font-weight: bold;
       color: #0f5257;
       background: #f2f8f8;
@@ -32,14 +38,17 @@
       border-radius: 10px;
       border-bottom: 3px solid #0f5257;
       margin-bottom: 18px;
+      overflow-wrap: anywhere;
     }
 
     /* දැක්ම හා මෙහෙවර */
     .vm-showcase-card {
+      width: 100%;
+      max-width: 100%;
       background: linear-gradient(135deg, #0b4636 0%, #146c53 55%, #1e8463 100%);
       border: 3px solid #eab308;
       border-radius: 16px;
-      padding: 22px 20px;
+      padding: 16px 12px;
       margin-bottom: 20px;
       box-shadow: 0 6px 18px rgba(11, 70, 54, 0.22);
       color: #ffffff;
@@ -47,52 +56,59 @@
     }
     .vm-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
       width: 100%;
+      max-width: 100%;
     }
     .vm-box {
       background: rgba(255, 255, 255, 0.10);
       border: 1.5px solid rgba(250, 204, 21, 0.65);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px 10px;
       text-align: center;
       min-width: 0;
       width: 100%;
-      overflow-wrap: break-word;
-      word-wrap: break-word;
+      max-width: 100%;
+      overflow: hidden;
     }
     .vm-box-title {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: bold;
       color: #fde047;
       margin-bottom: 10px;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      overflow-wrap: anywhere;
     }
     .vm-box-text {
-      font-size: 20px;
-      line-height: 1.75;
+      font-size: 18px;
+      line-height: 1.7;
       font-weight: 600;
       color: #ffffff;
       white-space: pre-line;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     /* 1. ගුරුවරුන් | 2. දෙමාපියන් */
     .nav-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
       margin-bottom: 20px;
+      width: 100%;
     }
     .nav-card {
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
       background: #f8fbf9;
       border: 2px solid #0f5257;
       border-radius: 12px;
-      padding: 18px;
+      padding: 16px;
       text-align: center;
-      min-width: 0;
-      max-width: 100%;
+      overflow: hidden;
     }
     .nav-card h2 {
       margin: 0 0 12px 0;
@@ -102,7 +118,7 @@
     .primary-btn {
       display: inline-block;
       width: 100%;
-      padding: 12px 16px;
+      padding: 12px 14px;
       font-family: inherit;
       font-size: 16px;
       font-weight: bold;
@@ -122,6 +138,7 @@
       display: flex;
       gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
     }
     select {
       padding: 11px 12px;
@@ -130,17 +147,19 @@
       border: 1px solid #b8c7bc;
       border-radius: 8px;
       background: #ffffff;
+      min-width: 0;
     }
 
     /* අපේ පාසල + ලාංඡනය */
     .school-info-card {
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
       background: #f8fbf9;
       border: 1px solid #dce5de;
       border-radius: 12px;
-      padding: 20px;
-      min-width: 0;
-      max-width: 100%;
-      overflow: hidden;
+      padding: 18px;
     }
     .school-info-card h2 {
       margin: 0 0 16px 0;
@@ -181,6 +200,7 @@
       font-size: 19px;
       line-height: 1.85;
       color: #1f2922;
+      overflow-wrap: anywhere;
     }
     .info-lines div {
       margin-bottom: 8px;
@@ -241,7 +261,7 @@
       <h2>🏫 අපේ පාසල</h2>
       <div class="info-layout">
         <div class="emblem-box">
-          <img id="schoolEmblemImg" src="school.jpg" alt="" />
+          <img id="schoolEmblemImg" src="school.jpg" alt="" onerror="this.style.display='none'" />
         </div>
         <div class="info-lines">
           <div><strong>පාසල:</strong> විද්‍යාරාජ විද්‍යාලය</div>
