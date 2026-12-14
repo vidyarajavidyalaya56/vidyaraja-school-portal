@@ -41,57 +41,7 @@
       overflow-wrap: anywhere;
     }
 
-    /* දැක්ම හා මෙහෙවර */
-    .vm-showcase-card {
-      width: 100%;
-      max-width: 100%;
-      background: linear-gradient(135deg, #0b4636 0%, #146c53 55%, #1e8463 100%);
-      border: 3px solid #eab308;
-      border-radius: 16px;
-      padding: 16px 12px;
-      margin-bottom: 20px;
-      box-shadow: 0 6px 18px rgba(11, 70, 54, 0.22);
-      color: #ffffff;
-      overflow: hidden;
-    }
-    .vm-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      width: 100%;
-      max-width: 100%;
-    }
-    .vm-box {
-      background: rgba(255, 255, 255, 0.10);
-      border: 1.5px solid rgba(250, 204, 21, 0.65);
-      border-radius: 12px;
-      padding: 14px 10px;
-      text-align: center;
-      min-width: 0;
-      width: 100%;
-      max-width: 100%;
-      overflow: hidden;
-    }
-    .vm-box-title {
-      font-size: 24px;
-      font-weight: bold;
-      color: #fde047;
-      margin-bottom: 10px;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
-      overflow-wrap: anywhere;
-    }
-    .vm-box-text {
-      font-size: 18px;
-      line-height: 1.7;
-      font-weight: 600;
-      color: #ffffff;
-      white-space: pre-line;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
-      overflow-wrap: anywhere;
-      word-break: break-word;
-    }
-
-    /* ගුරුවරුන්   දෙමාපියන් */
+    /* ගුරුවරුන්ගේ පිවිසුම | දෙමාපියන්ගේ පිවිසුම */
     .nav-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -148,6 +98,56 @@
       border-radius: 8px;
       background: #ffffff;
       min-width: 0;
+    }
+
+    /* දැක්ම හා මෙහෙවර */
+    .vm-showcase-card {
+      width: 100%;
+      max-width: 100%;
+      background: linear-gradient(135deg, #0b4636 0%, #146c53 55%, #1e8463 100%);
+      border: 3px solid #eab308;
+      border-radius: 16px;
+      padding: 16px 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 18px rgba(11, 70, 54, 0.22);
+      color: #ffffff;
+      overflow: hidden;
+    }
+    .vm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 100%;
+    }
+    .vm-box {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1.5px solid rgba(250, 204, 21, 0.65);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+    .vm-box-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #fde047;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      overflow-wrap: anywhere;
+    }
+    .vm-box-text {
+      font-size: 18px;
+      line-height: 1.7;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: pre-line;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     /* අපේ පාසල + ලාංඡනය */
@@ -217,6 +217,22 @@
   <div class="container">
     <div class="school-header">විද්‍යාරාජ විද්‍යාලය</div>
 
+    <!-- ගුරුවරුන්ගේ පිවිසුම | දෙමාපියන්ගේ පිවිසුම -->
+    <div class="nav-grid">
+      <div class="nav-card">
+        <h2>ගුරුවරුන්ගේ පිවිසුම</h2>
+        <button type="button" class="primary-btn" id="openTeacherPortalBtn">ගුරු පාලන පුවරුවට යන්න</button>
+      </div>
+
+      <div class="nav-card">
+        <h2>දෙමාපියන්ගේ පිවිසුම</h2>
+        <div class="class-row">
+          <select id="homeClassSelect" style="flex:1;"></select>
+          <button type="button" class="primary-btn class-btn" id="goClassBtn" style="width:auto;">පන්තියට යන්න</button>
+        </div>
+      </div>
+    </div>
+
     <!-- දැක්ම සහ මෙහෙවර -->
     <div class="vm-showcase-card" id="visionMissionCard">
       <div class="vm-grid">
@@ -236,22 +252,6 @@
 මානව ගුණදම් වලින් සපිරුණු
 විශ්වීය චිරස්ථිතියට උරදෙන
 මානව පරපුරක් බිහි කිරීම</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 1. ගුරුවරුන් | 2. දෙමාපියන් -->
-    <div class="nav-grid">
-      <div class="nav-card">
-        <h2>1. ගුරුවරුන්</h2>
-        <button type="button" class="primary-btn" id="openTeacherPortalBtn">ගුරු පාලන පුවරුවට යන්න</button>
-      </div>
-
-      <div class="nav-card">
-        <h2>2. දෙමාපියන්</h2>
-        <div class="class-row">
-          <select id="homeClassSelect" style="flex:1;"></select>
-          <button type="button" class="primary-btn class-btn" id="goClassBtn" style="width:auto;">පන්තියට යන්න</button>
         </div>
       </div>
     </div>
