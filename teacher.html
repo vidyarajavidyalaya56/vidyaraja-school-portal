@@ -105,7 +105,7 @@
       gap: 10px;
       margin-top: 10px;
     }
-    .save-btn, .view-btn, .pdf-btn, .excel-btn, .next-btn, .send-notice-btn, .warn-btn {
+    .save-btn, .view-btn, .pdf-btn, .excel-btn, .send-notice-btn, .warn-btn {
       padding: 10px 16px;
       font-family: inherit;
       font-size: 14px;
@@ -125,10 +125,21 @@
     .view-btn:hover { background: #0a3b3f; }
     .pdf-btn { background: #7c2d12; }
     .pdf-btn:hover { background: #5c200b; }
-    .next-btn { background: #1d4ed8; }
-    .next-btn:hover { background: #1e40af; }
     .warn-btn { background: #b45309; }
     .warn-btn:hover { background: #92400e; }
+    .delete-notice-btn {
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      color: #ffffff;
+      background: #b91c1c;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .delete-notice-btn:hover { background: #991b1b; }
 
     .recent-notices-box {
       margin-top: 14px;
@@ -144,8 +155,12 @@
       margin-bottom: 8px;
     }
     .notice-pill-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
       border-bottom: 1px solid #e7efe9;
-      padding: 7px 0;
+      padding: 8px 0;
       font-size: 13px;
     }
     .notice-pill-item:last-child { border-bottom: none; }
@@ -400,7 +415,7 @@
 
     <div id="dashboardContent" class="hidden">
 
-      <!-- 1. නිවේදන යැවීම -->
+      <!-- 1. නිවේදන යැවීම හා මැකීම -->
       <div class="notice-card no-print" id="sendNoticeSection">
         <h2 style="color:#0f5257;font-size:19px;">1. 📢 නිවේදන යැවීම (Send Notices)</h2>
 
@@ -715,6 +730,7 @@
       collection,
       addDoc,
       getDocs,
+      deleteDoc,
       query,
       where
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1082,35 +1098,63 @@
       await loadUploadedPapersForClass();
     });
 
+    // Send & Delete Notices Logic
     async function loadRecentNotices() {
       const listEl = document.getElementById("recentNoticesList");
+      const statusEl = document.getElementById("sendNoticeStatus");
       try {
-        const snap = await getDocs(collection(db, "notices"));
+        const snap = await getDocs(collection(db, "class_notices"));
         const items = [];
-        snap.forEach((d) => items.push(d.data()));
-        items.sort((a, b) => {
-          const ta = a.createdAt?.toDate ? a.createdAt.toDate().toISOString() : String(a.createdAt || "");
-          const tb = b.createdAt?.toDate ? b.createdAt.toDate().toISOString() : String(b.createdAt || "");
-          return tb.localeCompare(ta);
-        });
-        const topItems = items.slice(0, 5);
+        snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        const topItems = items.slice(0, 10);
+
         if (topItems.length === 0) {
           listEl.innerHTML = `<div style="color:#647469;">තවම නිවේදන යවා නැත.</div>`;
           return;
         }
-        listEl.innerHTML = topItems.map((n) => {
-          const clsLabel = (n.scope === "all" || n.className === "ALL" || (!n.className && (!n.targetClasses || n.targetClasses.length === 0)))
-            ? "සියලුම පන්ති"
-            : (Array.isArray(n.targetClasses) && n.targetClasses.length > 0 ? n.targetClasses.join(", ") : n.className);
-          return `
+
+        listEl.innerHTML = topItems.map((n) => `
           <div class="notice-pill-item">
-            <strong>${n.title || "නිවේදනය"}</strong>
-            <span style="color:#4b5c50;font-size:12px;"> (${clsLabel})</span>
-            ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
-            <div style="color:#263229;margin-top:2px;">${n.body || ""}</div>
+            <div>
+              <strong>${n.title || "නිවේදනය"}</strong>
+              <span style="color:#4b5c50;font-size:12px;"> (${n.className === "ALL" ? "සියලුම පන්ති" : n.className})</span>
+              ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
+              <div style="color:#263229;margin-top:2px;">${n.body || ""}</div>
+            </div>
+            <button
+              type="button"
+              class="delete-notice-btn"
+              data-delete-notice="${n.id}"
+            >🗑️ මකන්න</button>
           </div>
-        `;
-        }).join("");
+        `).join("");
+
+        listEl.querySelectorAll("button[data-delete-notice]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const noticeId = btn.dataset.deleteNotice;
+            if (!noticeId) return;
+            const ok = confirm("මෙම නිවේදනය මකා දැමීමට අවශ්‍ය බව ස්ථිරද?");
+            if (!ok) return;
+
+            btn.disabled = true;
+            btn.textContent = "මකමින්...";
+            statusEl.classList.remove("error");
+            statusEl.textContent = "නිවේදනය මකා දමමින් පවතී...";
+
+            try {
+              await deleteDoc(doc(db, "class_notices", noticeId));
+              statusEl.textContent = "✅ නිවේදනය සාර්ථකව මකා දමන ලදී!";
+              await loadRecentNotices();
+            } catch (err) {
+              console.error(err);
+              btn.disabled = false;
+              btn.textContent = "🗑️ මකන්න";
+              statusEl.classList.add("error");
+              statusEl.textContent = `මැකීමේ දෝෂයක්: ${err.code || err.message}`;
+            }
+          });
+        });
       } catch (err) {
         console.error(err);
         listEl.innerHTML = `<div style="color:#647469;">නිවේදන ලැයිස්තුව පූරණය කළ නොහැක.</div>`;
@@ -1133,24 +1177,17 @@
       statusEl.classList.remove("error");
       statusEl.textContent = "නිවේදනය යවමින් පවතී...";
 
-      const isAll = targetClass === "ALL";
       try {
-        await addDoc(collection(db, "notices"), {
+        await addDoc(collection(db, "class_notices"), {
+          className: targetClass,
+          priority,
           title,
           body,
-          priority,
-          teacherName: "ගුරු පාලන පුවරුව",
-          subject: "",
-          scope: isAll ? "all" : "class",
-          targetClasses: isAll ? [] : [targetClass],
-          className: isAll ? "" : targetClass,
-          attachmentUrl: "",
-          attachmentType: null,
           createdAt: new Date().toISOString()
         });
         document.getElementById("noticeTitle").value = "";
         document.getElementById("noticeBody").value = "";
-        statusEl.textContent = `✅ නිවේදනය සාර්ථකව යවන ලදී (${isAll ? "සියලුම පන්ති" : targetClass})!`;
+        statusEl.textContent = `✅ නිවේදනය සාර්ථකව යවන ලදී (${targetClass === "ALL" ? "සියලුම පන්ති" : targetClass})!`;
         await loadRecentNotices();
       } catch (err) {
         console.error(err);
@@ -1758,42 +1795,6 @@
       }
     }
 
-    async function loadStudentPapersByTerm() {
-      const cls = paperClassSelect.value || "6A";
-      const selectedTerm = "ALL";
-      const listEl = document.getElementById("uploadedPapersList");
-      try {
-        const snap = await getDocs(query(collection(db, "class_resources"), where("className", "==", cls)));
-        let items = [];
-        snap.forEach((d) => items.push(d.data()));
-        if (selectedTerm !== "ALL") {
-          items = items.filter((p) => String(p.term || "") === String(selectedTerm));
-        }
-        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-        if (items.length === 0) {
-          const termLabel = selectedTerm === "ALL" ? "කිසිදු වාරයක" : `${selectedTerm} වන වාරයේ`;
-          listEl.innerHTML = `<div style="color:#647469;padding:8px 0;">${cls} පන්තිය සඳහා ${termLabel} ප්‍රශ්න පත්‍ර තවම ඇතුළත් කර නැත.</div>`;
-          return;
-        }
-        listEl.innerHTML = items.map((p) => {
-          const subjTitle = p.subject || p.title || "ප්‍රශ්න පත්‍රය";
-          const termText = p.term ? `${p.term} වන වාරය` : "";
-          return `
-            <div class="paper-row-card">
-              <div>
-                <strong>${subjTitle}</strong>
-                <span style="color:#0f5257;font-size:12.5px;font-weight:bold;"> ${termText ? `• ${termText}` : ""}</span>
-              </div>
-              ${p.url ? `<a href="${p.url}" download="${p.fileName || subjTitle}" target="_blank" rel="noopener" class="download-link-btn">📥 Download Paper</a>` : ""}
-            </div>
-          `;
-        }).join("");
-      } catch (err) {
-        console.error(err);
-        listEl.innerHTML = `<div style="color:#647469;">ප්‍රශ්න පත්‍ර පූරණය කළ නොහැක.</div>`;
-      }
-    }
-
     async function loadSelectedClassWorkspace() {
       const cls = classSelect.value;
       populateSubjectDropdown();
@@ -1901,6 +1902,7 @@
       const subject = paperSubjectSelect.value;
       const category = document.getElementById("tResCategory").value;
       const term = document.getElementById("tResTerm").value;
+      const title = `${subject} - ${term} වන වාරය`;
       const fileInput = document.getElementById("tResFile");
       const statusEl = document.getElementById("tAddResStatus");
 
@@ -1945,6 +1947,7 @@
         await addDoc(collection(db, "class_resources"), {
           className: cls,
           subject,
+          title,
           category,
           term,
           url: downloadUrl,
