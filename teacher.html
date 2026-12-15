@@ -134,6 +134,7 @@
       padding: 6px 12px;
       font-size: 12px;
       border-radius: 6px;
+      flex-shrink: 0;
     }
     .del-btn:hover { background: #991b1b; }
 
@@ -152,8 +153,12 @@
     }
     .notice-pill-item {
       border-bottom: 1px solid #e7efe9;
-      padding: 7px 0;
+      padding: 9px 0;
       font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
     }
     .notice-pill-item:last-child { border-bottom: none; }
     .urgent-tag {
@@ -304,22 +309,11 @@
       padding: 10px 12px;
       margin-bottom: 8px;
     }
-    .msg-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
     .msg-meta {
       font-size: 12px;
       font-weight: bold;
       color: #4b5c50;
-    }
-    .msg-time {
-      font-size: 11px;
-      color: #6b7b70;
-      margin-top: 4px;
+      margin-bottom: 4px;
     }
     .paper-row-card {
       background: #ffffff;
@@ -418,7 +412,7 @@
 
     <div id="dashboardContent" class="hidden">
 
-      <!-- 1. නිවේදන යැවීම -->
+      <!-- 1. නිවේදන යැවීම හා මකා දැමීම -->
       <div class="notice-card no-print" id="sendNoticeSection">
         <h2 style="color:#0f5257;font-size:19px;">1. 📢 නිවේදන යැවීම (Send Notices)</h2>
 
@@ -451,7 +445,7 @@
         <div id="sendNoticeStatus" class="status"></div>
 
         <div class="recent-notices-box">
-          <div class="recent-notices-title">📋 මෑතකදී යැවූ නිවේදන</div>
+          <div class="recent-notices-title">📋 යවා ඇති නිවේදන (Delete කිරීමට අසල ඇති මකන්න බොත්තම ඔබන්න)</div>
           <div id="recentNoticesList">පූරණය වෙමින් පවතී...</div>
         </div>
       </div>
@@ -559,7 +553,7 @@
         </div>
       </div>
 
-      <!-- 6. පෞද්ගලික අදහස් හා පණිවිඩ බැලීම සහ මකා දැමීම -->
+      <!-- 6. පෞද්ගලික අදහස් හා පණිවිඩ බැලීම -->
       <div class="section-card no-print" id="feedbackMessagesSection">
         <h2>6. 🔒 පෞද්ගලික අදහස් හා පණිවිඩ බැලීම</h2>
         <div class="form-grid">
@@ -570,23 +564,10 @@
             <div id="prinFbStatus" class="status"></div>
             <div id="prinFbList"></div>
           </div>
-
           <div class="msg-item">
             <div class="msg-meta">පන්තිභාර ගුරුතුමියගේ පණිවිඩ — ඇතුළත් වීමේ අංකය සමඟ (Techer1224)</div>
             <input id="ctPassInput" type="password" placeholder="Techer1224" style="margin-bottom:8px;" />
-
-            <div class="field" style="margin-bottom:8px;">
-              <label for="ctMsgFilterClass">පන්තිය අනුව පෙරන්න</label>
-              <select id="ctMsgFilterClass">
-                <option value="ALL">සියලුම පන්තිවල පණිවිඩ</option>
-              </select>
-            </div>
-
-            <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
-              <button type="button" class="view-btn" id="loadCtMsgBtn">පණිවිඩ පෙන්වන්න</button>
-              <button type="button" class="del-btn" id="deleteSelectedCtMsgBtn">තෝරාගත් ඒවා මකන්න</button>
-            </div>
-
+            <button type="button" class="view-btn" id="loadCtMsgBtn">පණිවිඩ පෙන්වන්න</button>
             <div id="ctMsgStatus" class="status"></div>
             <div id="ctMsgList"></div>
           </div>
@@ -1006,7 +987,6 @@
     const classSelect = document.getElementById("teacherClassSelect");
     const subjectSelect = document.getElementById("markSubjectSelect");
     const noticeTargetClass = document.getElementById("noticeTargetClass");
-    const ctMsgFilterClass = document.getElementById("ctMsgFilterClass");
 
     const allClasses = [];
     for (let grade = 1; grade <= 13; grade++) {
@@ -1099,11 +1079,6 @@
       opt3.value = cls;
       opt3.textContent = `පන්තිය ${cls}`;
       paperClassSelect.appendChild(opt3);
-
-      const opt4 = document.createElement("option");
-      opt4.value = cls;
-      opt4.textContent = `පන්තිය ${cls}`;
-      ctMsgFilterClass.appendChild(opt4);
     });
     classSelect.value = "6A";
     timetableClassSelect.value = "6A";
@@ -1119,27 +1094,56 @@
       await loadUploadedPapersForClass();
     });
 
-    // Send Notices Logic
+    // Send & Delete Notices Logic
     async function loadRecentNotices() {
       const listEl = document.getElementById("recentNoticesList");
+      const statusEl = document.getElementById("sendNoticeStatus");
       try {
         const snap = await getDocs(collection(db, "class_notices"));
         const items = [];
-        snap.forEach((d) => items.push(d.data()));
+        snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
         items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-        const topItems = items.slice(0, 5);
-        if (topItems.length === 0) {
-          listEl.innerHTML = `<div style="color:#647469;">තවම නිවේදන යවා නැත.</div>`;
+
+        if (items.length === 0) {
+          listEl.innerHTML = `<div style="color:#647469;">දැනට නිවේදන කිසිවක් නැත.</div>`;
           return;
         }
-        listEl.innerHTML = topItems.map((n) => `
-          <div class="notice-pill-item">
-            <strong>${n.title || "නිවේදනය"}</strong>
-            <span style="color:#4b5c50;font-size:12px;"> (${n.className === "ALL" ? "සියලුම පන්ති" : n.className})</span>
-            ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
-            <div style="color:#263229;margin-top:2px;">${n.body || ""}</div>
+
+        listEl.innerHTML = items.map((n) => `
+          <div class="notice-pill-item" data-notice-id="${n.id}">
+            <div>
+              <strong>${n.title || "නිවේදනය"}</strong>
+              <span style="color:#4b5c50;font-size:12px;"> (${n.className === "ALL" ? "සියලුම පන්ති" : n.className})</span>
+              ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
+              <div style="color:#263229;margin-top:2px;">${n.body || ""}</div>
+            </div>
+            <button type="button" class="del-btn delete-notice-btn" data-id="${n.id}">🗑️ මකන්න</button>
           </div>
         `).join("");
+
+        listEl.querySelectorAll(".delete-notice-btn").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const noticeId = btn.dataset.id;
+            if (!noticeId) return;
+            if (!confirm("මෙම නිවේදනය ස්ථිරවම මකා දැමීමට අවශ්‍යද?")) return;
+
+            btn.disabled = true;
+            btn.textContent = "මකමින්...";
+            statusEl.classList.remove("error");
+
+            try {
+              await deleteDoc(doc(db, "class_notices", noticeId));
+              statusEl.textContent = "🗑️ නිවේදනය සාර්ථකව මකා දමන ලදී!";
+              await loadRecentNotices();
+            } catch (err) {
+              console.error(err);
+              statusEl.classList.add("error");
+              statusEl.textContent = `නිවේදනය මැකීමේ දෝෂයක්: ${err.code || err.message}`;
+              btn.disabled = false;
+              btn.textContent = "🗑️ මකන්න";
+            }
+          });
+        });
       } catch (err) {
         console.error(err);
         listEl.innerHTML = `<div style="color:#647469;">නිවේදන ලැයිස්තුව පූරණය කළ නොහැක.</div>`;
@@ -1997,151 +2001,28 @@
       statusEl.textContent = "පූරණය වෙමින් පවතී...";
       const snap = await getDocs(collection(db, "parent_feedback"));
       const items = [];
-      snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      snap.forEach((d) => items.push(d.data()));
       items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
       statusEl.textContent = `අදහස් ${items.length}ක් ඇත.`;
       listEl.innerHTML = items.map((i) => `<div class="msg-item"><div class="msg-meta">${i.sender || "-"}</div><div>${i.message}</div></div>`).join("");
     });
 
-    // Class Teacher Messages: View All or By Class + Single & Bulk Delete
-    let loadedCtMessages = [];
-
-    async function renderClassTeacherMessages() {
-      const statusEl = document.getElementById("ctMsgStatus");
-      const listEl = document.getElementById("ctMsgList");
-      const filterCls = ctMsgFilterClass.value;
-
-      const filtered = filterCls === "ALL"
-        ? loadedCtMessages
-        : loadedCtMessages.filter((m) => String(m.className || "").trim() === filterCls);
-
-      const labelPrefix = filterCls === "ALL" ? "සියලුම පන්තිවල" : `${filterCls} පන්තියේ`;
-      statusEl.classList.remove("error");
-      statusEl.textContent = `${labelPrefix} පණිවිඩ ${filtered.length}ක් ඇත.`;
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div style="color:#647469;font-size:13px;">පණිවිඩ හමු නොවීය.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map((m) => {
-        const dateStr = m.createdAt ? new Date(m.createdAt).toLocaleString("si-LK") : "";
-        return `
-          <div class="msg-item" data-doc-id="${m.id}">
-            <div class="msg-header-row">
-              <div style="display:flex;align-items:flex-start;gap:8px;">
-                <input
-                  type="checkbox"
-                  class="ct-msg-checkbox"
-                  value="${m.id}"
-                  style="width:auto;margin-top:3px;cursor:pointer;"
-                />
-                <div>
-                  <div class="msg-meta">
-                    පන්තිය: ${m.className || "-"} | ඇතුළත් වීමේ අංකය: ${m.admissionNo || "-"} | ${m.sender || "-"}
-                  </div>
-                  <div style="margin-top:4px;font-size:14px;">${m.message || ""}</div>
-                  ${dateStr ? `<div class="msg-time">${dateStr}</div>` : ""}
-                </div>
-              </div>
-              <button type="button" class="del-btn single-ct-del-btn" data-id="${m.id}">🗑️ මකන්න</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      listEl.querySelectorAll(".single-ct-del-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const docId = btn.dataset.id;
-          if (!docId) return;
-          if (!confirm("මෙම පණිවිඩය ස්ථිරවම මකා දැමීමට අවශ්‍යද?")) return;
-
-          btn.disabled = true;
-          btn.textContent = "මකමින්...";
-          try {
-            await deleteDoc(doc(db, "class_teacher_messages", docId));
-            loadedCtMessages = loadedCtMessages.filter((item) => item.id !== docId);
-            await renderClassTeacherMessages();
-          } catch (err) {
-            console.error(err);
-            statusEl.classList.add("error");
-            statusEl.textContent = `මකා දැමීමේ දෝෂයක්: ${err.code || err.message}`;
-            btn.disabled = false;
-            btn.textContent = "🗑️ මකන්න";
-          }
-        });
-      });
-    }
-
-    async function loadClassTeacherMessages() {
+    document.getElementById("loadCtMsgBtn").addEventListener("click", async () => {
       const pass = document.getElementById("ctPassInput").value;
       const statusEl = document.getElementById("ctMsgStatus");
       const listEl = document.getElementById("ctMsgList");
-
       if (pass !== CLASS_TEACHER_PASSCODE) {
-        statusEl.classList.add("error");
         statusEl.textContent = "මුරපදය වැරදියි.";
         listEl.innerHTML = "";
         return;
       }
-
-      statusEl.classList.remove("error");
-      statusEl.textContent = "පණිවිඩ පූරණය වෙමින් පවතී...";
-
-      try {
-        const snap = await getDocs(collection(db, "class_teacher_messages"));
-        const items = [];
-        snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
-        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-        loadedCtMessages = items;
-        await renderClassTeacherMessages();
-      } catch (err) {
-        console.error(err);
-        statusEl.classList.add("error");
-        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
-      }
-    }
-
-    document.getElementById("loadCtMsgBtn").addEventListener("click", loadClassTeacherMessages);
-    ctMsgFilterClass.addEventListener("change", () => {
-      if (loadedCtMessages.length > 0 || document.getElementById("ctPassInput").value === CLASS_TEACHER_PASSCODE) {
-        renderClassTeacherMessages();
-      }
-    });
-
-    document.getElementById("deleteSelectedCtMsgBtn").addEventListener("click", async () => {
-      const pass = document.getElementById("ctPassInput").value;
-      const statusEl = document.getElementById("ctMsgStatus");
-      if (pass !== CLASS_TEACHER_PASSCODE) {
-        statusEl.classList.add("error");
-        statusEl.textContent = "පළමුව මුරපදය ඇතුළත් කර පණිවිඩ පෙන්වන්න.";
-        return;
-      }
-
-      const checkedIds = Array.from(document.querySelectorAll("input.ct-msg-checkbox:checked")).map((cb) => cb.value);
-      if (checkedIds.length === 0) {
-        statusEl.classList.add("error");
-        statusEl.textContent = "මකා දැමීමට අවශ්‍ය පණිවිඩ සඳහා checkbox ලකුණු කරන්න.";
-        return;
-      }
-
-      if (!confirm(`තෝරාගත් පණිවිඩ ${checkedIds.length} ස්ථිරවම මකා දැමීමට අවශ්‍යද?`)) return;
-
-      statusEl.classList.remove("error");
-      statusEl.textContent = `තෝරාගත් පණිවිඩ ${checkedIds.length} මකමින් පවතී...`;
-
-      try {
-        for (const id of checkedIds) {
-          await deleteDoc(doc(db, "class_teacher_messages", id));
-        }
-        loadedCtMessages = loadedCtMessages.filter((item) => !checkedIds.includes(item.id));
-        await renderClassTeacherMessages();
-        statusEl.textContent = `✅ තෝරාගත් පණිවිඩ ${checkedIds.length} සාර්ථකව මකා දමන ලදී!`;
-      } catch (err) {
-        console.error(err);
-        statusEl.classList.add("error");
-        statusEl.textContent = `මකා දැමීමේ දෝෂයක්: ${err.code || err.message}`;
-      }
+      statusEl.textContent = "පූරණය වෙමින් පවතී...";
+      const snap = await getDocs(collection(db, "class_teacher_messages"));
+      const items = [];
+      snap.forEach((d) => items.push(d.data()));
+      items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      statusEl.textContent = `පණිවිඩ ${items.length}ක් ඇත.`;
+      listEl.innerHTML = items.map((i) => `<div class="msg-item"><div class="msg-meta">පන්තිය: ${i.className || "-"} | ඇතුළත් වීමේ අංකය: ${i.admissionNo || "-"} | ${i.sender || "-"}</div><div>${i.message}</div></div>`).join("");
     });
 
     syncGate();
