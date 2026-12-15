@@ -453,8 +453,17 @@
 
         <div class="recent-notices-box">
           <div class="recent-notices-header">
-            <div class="recent-notices-title" id="noticesListTitle">📋 යවා ඇති සියලුම නිවේදන</div>
-            <button type="button" class="del-btn" id="deleteSelectedNoticesBtn">🗑️ තෝරාගත් නිවේදන මකන්න</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <label style="display:inline-flex;align-items:center;gap:5px;margin:0;cursor:pointer;font-size:12.5px;color:#0f5257;">
+                <input type="checkbox" id="selectAllNoticesCb" style="width:auto;cursor:pointer;" />
+                සියල්ල තෝරන්න
+              </label>
+              <span class="recent-notices-title" id="noticesListTitle">📋 යවා ඇති සියලුම නිවේදන</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="view-btn" id="refreshNoticesBtn" style="padding:6px 10px;font-size:12px;">🔄 Refresh</button>
+              <button type="button" class="del-btn" id="deleteSelectedNoticesBtn">🗑️ තෝරාගත් නිවේදන මකන්න</button>
+            </div>
           </div>
           <div id="recentNoticesList">පූරණය වෙමින් පවතී...</div>
         </div>
@@ -1078,16 +1087,36 @@
       await loadUploadedPapersForClass();
     });
 
-    // Send & Delete ALL Notices Logic
+    function toSortableTime(val) {
+      if (!val) return 0;
+      if (typeof val === "number") return val;
+      if (typeof val === "string") {
+        const ms = Date.parse(val);
+        return Number.isNaN(ms) ? 0 : ms;
+      }
+      if (typeof val === "object") {
+        if (typeof val.toMillis === "function") return val.toMillis();
+        if (typeof val.seconds === "number") return val.seconds * 1000;
+      }
+      return 0;
+    }
+
+    // Load ALL Notices without missing any document
     async function loadRecentNotices() {
       const listEl = document.getElementById("recentNoticesList");
       const titleEl = document.getElementById("noticesListTitle");
       const statusEl = document.getElementById("sendNoticeStatus");
+      const selectAllCb = document.getElementById("selectAllNoticesCb");
+      if (selectAllCb) selectAllCb.checked = false;
+
       try {
         const snap = await getDocs(collection(db, "class_notices"));
         const items = [];
-        snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
-        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        snap.forEach((d) => {
+          items.push({ id: d.id, ...(d.data() || {}) });
+        });
+
+        items.sort((a, b) => toSortableTime(b.createdAt) - toSortableTime(a.createdAt));
 
         titleEl.textContent = `📋 යවා ඇති සියලුම නිවේදන (${items.length})`;
 
@@ -1096,25 +1125,32 @@
           return;
         }
 
-        listEl.innerHTML = items.map((n) => `
-          <div class="notice-pill-item" data-notice-id="${n.id}">
-            <div style="display:flex;align-items:flex-start;gap:8px;">
-              <input
-                type="checkbox"
-                class="notice-checkbox"
-                value="${n.id}"
-                style="width:auto;margin-top:3px;cursor:pointer;"
-              />
-              <div>
-                <strong>${n.title || "නිවේදනය"}</strong>
-                <span style="color:#4b5c50;font-size:12px;"> (${n.className === "ALL" ? "සියලුම පන්ති" : n.className})</span>
-                ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
-                <div style="color:#263229;margin-top:2px;">${n.body || ""}</div>
+        listEl.innerHTML = items.map((n, index) => {
+          const titleText = n.title || n.subject || n.heading || "නිවේදනය";
+          const bodyText = n.body || n.message || n.text || n.description || "";
+          const clsLabel = (!n.className || n.className === "ALL") ? "සියලුම පන්ති" : n.className;
+
+          return `
+            <div class="notice-pill-item" data-notice-id="${n.id}">
+              <div style="display:flex;align-items:flex-start;gap:8px;">
+                <input
+                  type="checkbox"
+                  class="notice-checkbox"
+                  value="${n.id}"
+                  style="width:auto;margin-top:3px;cursor:pointer;"
+                />
+                <div>
+                  <span style="color:#0f5257;font-weight:bold;">#${index + 1}</span>
+                  <strong>${titleText}</strong>
+                  <span style="color:#4b5c50;font-size:12px;"> (${clsLabel})</span>
+                  ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
+                  <div style="color:#263229;margin-top:2px;">${bodyText}</div>
+                </div>
               </div>
+              <button type="button" class="del-btn delete-notice-btn" data-id="${n.id}">🗑️ මකන්න</button>
             </div>
-            <button type="button" class="del-btn delete-notice-btn" data-id="${n.id}">🗑️ මකන්න</button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
 
         listEl.querySelectorAll(".delete-notice-btn").forEach((btn) => {
           btn.addEventListener("click", async () => {
@@ -1141,9 +1177,20 @@
         });
       } catch (err) {
         console.error(err);
-        listEl.innerHTML = `<div style="color:#647469;">නිවේදන ලැයිස්තුව පූරණය කළ නොහැක.</div>`;
+        statusEl.classList.add("error");
+        statusEl.textContent = `නිවේදන පූරණය කිරීමේ දෝෂයක්: ${err.code || err.message}`;
+        listEl.innerHTML = `<div class="error">නිවේදන ලැයිස්තුව පූරණය කළ නොහැක: ${err.message}</div>`;
       }
     }
+
+    document.getElementById("refreshNoticesBtn").addEventListener("click", loadRecentNotices);
+
+    document.getElementById("selectAllNoticesCb").addEventListener("change", (e) => {
+      const checked = e.target.checked;
+      document.querySelectorAll("input.notice-checkbox").forEach((cb) => {
+        cb.checked = checked;
+      });
+    });
 
     document.getElementById("deleteSelectedNoticesBtn").addEventListener("click", async () => {
       const checked = Array.from(document.querySelectorAll("input.notice-checkbox:checked"));
@@ -1784,7 +1831,7 @@
         const snap = await getDocs(query(collection(db, "class_resources"), where("className", "==", cls)));
         const items = [];
         snap.forEach((d) => items.push(d.data()));
-        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        items.sort((a, b) => toSortableTime(b.createdAt) - toSortableTime(a.createdAt));
         if (items.length === 0) {
           listEl.innerHTML = `<div style="color:#647469;">${cls} පන්තියට තවම ප්‍රශ්න පත්‍ර Upload කර නැත.</div>`;
           return;
@@ -1989,7 +2036,7 @@
       const snap = await getDocs(collection(db, "parent_feedback"));
       const items = [];
       snap.forEach((d) => items.push(d.data()));
-      items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      items.sort((a, b) => toSortableTime(b.createdAt) - toSortableTime(a.createdAt));
       statusEl.textContent = `අදහස් ${items.length}ක් ඇත.`;
       listEl.innerHTML = items.map((i) => `<div class="msg-item"><div class="msg-meta">${i.sender || "-"}</div><div>${i.message}</div></div>`).join("");
     });
@@ -2007,7 +2054,7 @@
       const snap = await getDocs(collection(db, "class_teacher_messages"));
       const items = [];
       snap.forEach((d) => items.push(d.data()));
-      items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+      items.sort((a, b) => toSortableTime(b.createdAt) - toSortableTime(a.createdAt));
       statusEl.textContent = `පණිවිඩ ${items.length}ක් ඇත.`;
       listEl.innerHTML = items.map((i) => `<div class="msg-item"><div class="msg-meta">පන්තිය: ${i.className || "-"} | ඇතුළත් වීමේ අංකය: ${i.admissionNo || "-"} | ${i.sender || "-"}</div><div>${i.message}</div></div>`).join("");
     });
