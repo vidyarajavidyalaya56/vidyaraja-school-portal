@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>විද්‍යාරාජ විද්‍යාලය - නිවේදන</title>
+  <title>පන්ති නිවේදන - විද්‍යාරාජ විද්‍යාලය</title>
   <style>
     * { box-sizing: border-box; }
     body {
       font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Arial, sans-serif;
-      background-color: #dce6df;
-      min-height: 100vh;
+      background: #dce6df;
       margin: 0;
-      padding: 18px 14px;
+      padding: 16px;
       color: #1f2922;
     }
     .container {
@@ -25,16 +24,14 @@
     }
     .school-header {
       text-align: center;
-      font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Georgia, serif;
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      color: #144d29;
-      background: #f4f9f5;
-      margin-bottom: 16px;
-      padding: 14px 12px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #0f5257;
+      background: #f2f8f8;
+      padding: 12px;
       border-radius: 10px;
-      border-bottom: 3px solid #1b5e20;
+      border-bottom: 3px solid #0f5257;
+      margin-bottom: 16px;
     }
     .top-bar {
       display: flex;
@@ -42,51 +39,279 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       padding-bottom: 12px;
-      border-bottom: 1px solid #e0e6e1;
+      border-bottom: 1px solid #dfe7e1;
     }
-    h1 {
-      margin: 0;
-      color: #14532d;
-      font-size: 20px;
-      font-weight: 700;
-    }
+    h1 { margin: 0; font-size: 20px; color: #14532d; }
     .back-btn {
-      padding: 10px 18px;
+      padding: 9px 14px;
       font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
-      background: #1b5e20;
-      color: #ffffff;
-      border: none;
-      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+      background: #eef4ef;
+      color: #14532d;
+      border: 1px solid #1b5e20;
+      border-radius: 8px;
       cursor: pointer;
     }
-    .back-btn:hover {
-      background: #14532d;
-    }
+    .back-btn:hover { background: #dce9df; }
     .notice-card {
-      border: 1px solid #dce5de;
-      border-left: 5px solid #1b5e20;
-      border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
       background: #f8fbf9;
+      border: 1px solid #d5e2d8;
+      border-left: 5px solid #0f5257;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
     }
     .notice-card.urgent {
-      border-left-color: #b91c1c;
-      background: #fff8f8;
+      border-left-color: #c5221f;
+      background: #fff9f9;
+    }
+    .notice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
     }
     .notice-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #111;
-      margin-bottom: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      color: #14532d;
     }
-    .urgent-badge {
+    .badge {
       display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: bold;
+      background: #e6f4ea;
+      color: #14532d;
+    }
+    .badge.urgent {
       background: #fee2e2;
       color: #991b1b;
+    }
+    .notice-meta {
       font-size: 12px;
-      font
+      color: #526357;
+      margin-bottom: 8px;
+    }
+    .notice-body {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #1f2922;
+      white-space: pre-wrap;
+    }
+    .attachment-box {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd8cf;
+    }
+    .attachment-img {
+      max-width: 100%;
+      max-height: 360px;
+      border-radius: 8px;
+      border: 1px solid #c6d4ca;
+      display: block;
+      margin-top: 6px;
+    }
+    .attachment-link {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 6px 12px;
+      background: #0f5257;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .status {
+      font-size: 14px;
+      font-weight: 600;
+      color: #475569;
+      padding: 12px 0;
+    }
+    .error { color: #c5221f; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="school-header">විද්‍යාරාජ විද්‍යාලය</div>
+    <div class="top-bar">
+      <h1 id="pageTitle">📢 පන්ති නිවේදන</h1>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="back-btn" id="refreshBtn">🔄 නැවත පූරණය</button>
+        <button type="button" class="back-btn" id="backToClassBtn">පන්ති පිටුවට</button>
+      </div>
+    </div>
+
+    <div id="noticesStatus" class="status">නිවේදන පූරණය වෙමින් පවතී...</div>
+    <div id="noticesList"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjd8TZauFkVn-GRB46MRduNJJ5e47sWC8",
+      authDomain: "vidyaraja-school-app.firebaseapp.com",
+      projectId: "vidyaraja-school-app",
+      storageBucket: "vidyaraja-school-app.firebasestorage.app",
+      messagingSenderId: "338243345867",
+      appId: "1:338243345867:web:a6adb16d88e41dca632a4e",
+      measurementId: "G-CY7TK6QJM"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const className = (params.get("class") || "").trim();
+
+    const pageTitleEl = document.getElementById("pageTitle");
+    const statusEl = document.getElementById("noticesStatus");
+    const listEl = document.getElementById("noticesList");
+
+    pageTitleEl.textContent = className
+      ? `📢 ${className} පන්ති නිවේදන`
+      : "📢 පාසල් සහ පන්ති නිවේදන";
+
+    document.getElementById("backToClassBtn").addEventListener("click", () => {
+      if (className) {
+        window.location.href = `class.html?class=${encodeURIComponent(className)}`;
+      } else {
+        window.location.href = "index.html";
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatDate(val) {
+      if (!val) return "";
+      const d = val?.toDate ? val.toDate() : new Date(val);
+      if (Number.isNaN(d.getTime())) return String(val);
+      return d.toLocaleString("si-LK", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function getSortTime(val) {
+      if (!val) return 0;
+      const d = val?.toDate ? val.toDate() : new Date(val);
+      return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+    }
+
+    function isNoticeForClass(n, targetCls) {
+      if (!targetCls) return true;
+      const clsUpper = targetCls.toUpperCase();
+      const singleCls = String(n.className || "").trim().toUpperCase();
+      const targets = Array.isArray(n.targetClasses)
+        ? n.targetClasses.map((c) => String(c || "").trim().toUpperCase())
+        : [];
+
+      if (targets.includes(clsUpper)) return true;
+      if (singleCls && singleCls === clsUpper) return true;
+      if (n.scope === "all" || singleCls === "ALL") return true;
+      if (!singleCls && targets.length === 0) return true;
+      return false;
+    }
+
+    async function loadNotices() {
+      statusEl.classList.remove("error");
+      statusEl.textContent = "නිවේදන පූරණය වෙමින් පවතී...";
+      listEl.innerHTML = "";
+
+      try {
+        const snap = await getDocs(collection(db, "notices"));
+        const allItems = [];
+        snap.forEach((docSnap) => {
+          allItems.push({ id: docSnap.id, ...docSnap.data() });
+        });
+
+        const filtered = allItems.filter((n) => isNoticeForClass(n, className));
+        filtered.sort((a, b) => getSortTime(b.createdAt) - getSortTime(a.createdAt));
+
+        if (filtered.length === 0) {
+          statusEl.textContent = className
+            ? `${className} පන්තිය සඳහා දැනට නිවේදන නොමැත.`
+            : "දැනට නිවේදන නොමැත.";
+          return;
+        }
+
+        statusEl.textContent = `නිවේදන ${filtered.length}ක් හමු විය.`;
+
+        listEl.innerHTML = filtered.map((n) => {
+          const isUrgent = n.priority === "urgent";
+          const clsLabel = (n.scope === "all" || n.className === "ALL" || (!n.className && (!n.targetClasses || n.targetClasses.length === 0)))
+            ? "සියලුම පන්ති"
+            : (Array.isArray(n.targetClasses) && n.targetClasses.length > 0 ? n.targetClasses.join(", ") : n.className);
+
+          const dateStr = formatDate(n.createdAt);
+          const teacherStr = n.teacherName ? ` • ${escapeHtml(n.teacherName)}` : "";
+          const subjStr = n.subject ? ` • ${escapeHtml(n.subject)}` : "";
+
+          let attachmentHtml = "";
+          if (n.attachmentUrl) {
+            const url = String(n.attachmentUrl);
+            const type = String(n.attachmentType || "").toLowerCase();
+            if (type === "image" || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(url) || url.startsWith("data:image/")) {
+              attachmentHtml = `
+                <div class="attachment-box">
+                  <img src="${escapeHtml(url)}" alt="Attachment" class="attachment-img" />
+                </div>
+              `;
+            } else {
+              attachmentHtml = `
+                <div class="attachment-box">
+                  <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="attachment-link">📎 ඇමුණුම බලන්න / Download</a>
+                </div>
+              `;
+            }
+          }
+
+          return `
+            <div class="notice-card ${isUrgent ? "urgent" : ""}">
+              <div class="notice-top">
+                <div class="notice-title">${escapeHtml(n.title || "නිවේදනය")}</div>
+                <span class="badge ${isUrgent ? "urgent" : ""}">${isUrgent ? "හදිසි නිවේදනය" : "සාමාන්‍ය"}</span>
+              </div>
+              <div class="notice-meta">
+                පන්තිය: <strong>${escapeHtml(clsLabel)}</strong>${subjStr}${teacherStr}${dateStr ? ` • ${escapeHtml(dateStr)}` : ""}
+              </div>
+              <div class="notice-body">${escapeHtml(n.body || "")}</div>
+              ${attachmentHtml}
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadNotices);
+    loadNotices();
+  </script>
+</body>
+</html>
