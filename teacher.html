@@ -145,11 +145,18 @@
       border-radius: 8px;
       padding: 12px;
     }
+    .recent-notices-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
     .recent-notices-title {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: bold;
       color: #0f5257;
-      margin-bottom: 8px;
     }
     .notice-pill-item {
       border-bottom: 1px solid #e7efe9;
@@ -445,7 +452,10 @@
         <div id="sendNoticeStatus" class="status"></div>
 
         <div class="recent-notices-box">
-          <div class="recent-notices-title">📋 යවා ඇති නිවේදන (Delete කිරීමට අසල ඇති මකන්න බොත්තම ඔබන්න)</div>
+          <div class="recent-notices-header">
+            <div class="recent-notices-title" id="noticesListTitle">📋 යවා ඇති සියලුම නිවේදන</div>
+            <button type="button" class="del-btn" id="deleteSelectedNoticesBtn">🗑️ තෝරාගත් නිවේදන මකන්න</button>
+          </div>
           <div id="recentNoticesList">පූරණය වෙමින් පවතී...</div>
         </div>
       </div>
@@ -575,7 +585,7 @@
       </div>
 
       <!-- 7. වාර විභාග ලකුණු Excel Upload හා කළමනාකරණය -->
-      <div class="section-card print-target" id="marksSectionCard">
+      <div class="section-card print-target" id="marksSectionCard" style="margin-bottom:0;">
         <h2>7. 📊 වාර විභාග ලකුණු Excel Upload හා කළමනාකරණය</h2>
 
         <div class="form-grid no-print">
@@ -686,31 +696,6 @@
           </div>
           <div id="marksSheetStatus" class="status"></div>
         </div>
-      </div>
-
-      <!-- 8. පාසල් තොරතුරු Save කිරීම -->
-      <div class="section-card no-print" id="schoolInfoSection" style="margin-bottom:0;">
-        <h2>8. 🏫 පාසලේ ලාංඡනය සහ සම්බන්ධතා තොරතුරු Save කිරීම</h2>
-        <div class="field">
-          <label for="tEmblemInput">ලාංඡනය හා පාසල් විස්තර</label>
-          <textarea id="tEmblemInput"></textarea>
-        </div>
-        <div class="form-grid">
-          <div class="field">
-            <label for="tPhoneInput">දුරකථන අංකය</label>
-            <input id="tPhoneInput" type="text" />
-          </div>
-          <div class="field">
-            <label for="tEmailInput">ඊමේල් ලිපිනය</label>
-            <input id="tEmailInput" type="email" />
-          </div>
-          <div class="field">
-            <label for="tExtraContactInput">අමතර විස්තර / ලිපිනය</label>
-            <input id="tExtraContactInput" type="text" />
-          </div>
-        </div>
-        <button type="button" class="save-btn" id="tSaveSchoolBtn">පාසල් තොරතුරු Save කරන්න</button>
-        <div id="tSaveSchoolStatus" class="status"></div>
       </div>
 
     </div>
@@ -958,7 +943,6 @@
       if (ok) {
         populateSubjectDropdown();
         loadRecentNotices();
-        loadSchoolInfoForm();
         loadSelectedClassWorkspace();
       }
     }
@@ -1094,15 +1078,18 @@
       await loadUploadedPapersForClass();
     });
 
-    // Send & Delete Notices Logic
+    // Send & Delete ALL Notices Logic
     async function loadRecentNotices() {
       const listEl = document.getElementById("recentNoticesList");
+      const titleEl = document.getElementById("noticesListTitle");
       const statusEl = document.getElementById("sendNoticeStatus");
       try {
         const snap = await getDocs(collection(db, "class_notices"));
         const items = [];
         snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
         items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+
+        titleEl.textContent = `📋 යවා ඇති සියලුම නිවේදන (${items.length})`;
 
         if (items.length === 0) {
           listEl.innerHTML = `<div style="color:#647469;">දැනට නිවේදන කිසිවක් නැත.</div>`;
@@ -1111,11 +1098,19 @@
 
         listEl.innerHTML = items.map((n) => `
           <div class="notice-pill-item" data-notice-id="${n.id}">
-            <div>
-              <strong>${n.title || "නිවේදනය"}</strong>
-              <span style="color:#4b5c50;font-size:12px;"> (${n.className === "ALL" ? "සියලුම පන්ති" : n.className})</span>
-              ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
-              <div style="color:#263229;margin-top:2px;">${n.body || ""}</div>
+            <div style="display:flex;align-items:flex-start;gap:8px;">
+              <input
+                type="checkbox"
+                class="notice-checkbox"
+                value="${n.id}"
+                style="width:auto;margin-top:3px;cursor:pointer;"
+              />
+              <div>
+                <strong>${n.title || "නිවේදනය"}</strong>
+                <span style="color:#4b5c50;font-size:12px;"> (${n.className === "ALL" ? "සියලුම පන්ති" : n.className})</span>
+                ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
+                <div style="color:#263229;margin-top:2px;">${n.body || ""}</div>
+              </div>
             </div>
             <button type="button" class="del-btn delete-notice-btn" data-id="${n.id}">🗑️ මකන්න</button>
           </div>
@@ -1149,6 +1144,34 @@
         listEl.innerHTML = `<div style="color:#647469;">නිවේදන ලැයිස්තුව පූරණය කළ නොහැක.</div>`;
       }
     }
+
+    document.getElementById("deleteSelectedNoticesBtn").addEventListener("click", async () => {
+      const checked = Array.from(document.querySelectorAll("input.notice-checkbox:checked"));
+      const statusEl = document.getElementById("sendNoticeStatus");
+
+      if (checked.length === 0) {
+        statusEl.classList.add("error");
+        statusEl.textContent = "මකා දැමීමට අවශ්‍ය නිවේදන සඳහා checkbox ලකුණු කරන්න.";
+        return;
+      }
+
+      if (!confirm(`තෝරාගත් නිවේදන ${checked.length} ස්ථිරවම මකා දැමීමට අවශ්‍යද?`)) return;
+
+      statusEl.classList.remove("error");
+      statusEl.textContent = `තෝරාගත් නිවේදන ${checked.length} මකමින් පවතී...`;
+
+      try {
+        for (const cb of checked) {
+          await deleteDoc(doc(db, "class_notices", cb.value));
+        }
+        statusEl.textContent = `✅ තෝරාගත් නිවේදන ${checked.length} සාර්ථකව මකා දමන ලදී!`;
+        await loadRecentNotices();
+      } catch (err) {
+        console.error(err);
+        statusEl.classList.add("error");
+        statusEl.textContent = `මකා දැමීමේ දෝෂයක්: ${err.code || err.message}`;
+      }
+    });
 
     document.getElementById("sendNoticeBtn").addEventListener("click", async () => {
       const targetClass = noticeTargetClass.value;
@@ -1891,7 +1914,6 @@
       const subject = paperSubjectSelect.value;
       const category = document.getElementById("tResCategory").value;
       const term = document.getElementById("tResTerm").value;
-      const title = `${subject} - ${term} වන වාරය`;
       const fileInput = document.getElementById("tResFile");
       const statusEl = document.getElementById("tAddResStatus");
 
@@ -1951,41 +1973,6 @@
         console.error(err);
         statusEl.classList.add("error");
         statusEl.textContent = `Upload දෝෂයක්: ${err.code || err.message}`;
-      }
-    });
-
-    async function loadSchoolInfoForm() {
-      try {
-        const snap = await getDoc(doc(db, "school_info", "main"));
-        if (snap.exists()) {
-          const d = snap.data();
-          document.getElementById("tEmblemInput").value = d.emblem || "";
-          document.getElementById("tPhoneInput").value = d.phone || "0452231143";
-          document.getElementById("tEmailInput").value = d.email || "principalbtgmv@gmail.com";
-          document.getElementById("tExtraContactInput").value = d.extraContact || "";
-        } else {
-          document.getElementById("tPhoneInput").value = "0452231143";
-          document.getElementById("tEmailInput").value = "principalbtgmv@gmail.com";
-        }
-      } catch (err) {
-        console.error(err);
-      }
-    }
-
-    document.getElementById("tSaveSchoolBtn").addEventListener("click", async () => {
-      const statusEl = document.getElementById("tSaveSchoolStatus");
-      statusEl.textContent = "Save කරමින් පවතී...";
-      try {
-        await setDoc(doc(db, "school_info", "main"), {
-          emblem: document.getElementById("tEmblemInput").value.trim(),
-          phone: document.getElementById("tPhoneInput").value.trim(),
-          email: document.getElementById("tEmailInput").value.trim(),
-          extraContact: document.getElementById("tExtraContactInput").value.trim(),
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-        statusEl.textContent = "පාසල් තොරතුරු Save කරන ලදී!";
-      } catch (err) {
-        statusEl.textContent = `දෝෂයක්: ${err.message}`;
       }
     });
 
