@@ -303,57 +303,6 @@
       color: #4b5c50;
       margin-bottom: 4px;
     }
-    .vm-showcase-card {
-      background: linear-gradient(135deg, #f0f9f4 0%, #e6f2ec 100%);
-      border: 2px solid #0f5257;
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 4px 14px rgba(15, 82, 87, 0.08);
-    }
-    .vm-header {
-      text-align: center;
-      font-size: 18px;
-      font-weight: bold;
-      color: #0f5257;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      border-bottom: 2px solid #b6d6c7;
-    }
-    .vm-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
-    .vm-box {
-      background: #ffffff;
-      border: 1.5px solid #9ec5b5;
-      border-radius: 10px;
-      padding: 14px 16px;
-      box-shadow: 0 2px 6px rgba(20, 83, 45, 0.05);
-    }
-    .vm-box-title {
-      font-size: 15px;
-      font-weight: bold;
-      color: #14532d;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .vm-box-text {
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: #1f2922;
-      white-space: pre-line;
-    }
-    .student-portal-card {
-      background: #f4f9fb;
-      border: 2px solid #1b5e20;
-      border-radius: 14px;
-      padding: 18px;
-      margin-top: 18px;
-    }
     .paper-row-card {
       background: #ffffff;
       border: 1px solid #cfe0d4;
@@ -894,7 +843,6 @@
       return AL_SUBJECTS;
     }
 
-    // Map raw Excel header text to the exact App Subject Names so student portal reads seamlessly
     function mapExcelSubjectToAppSubject(rawHeader, grade) {
       const h = String(rawHeader || "").trim().toLowerCase();
       if (!h) return "";
@@ -943,7 +891,6 @@
         return rawHeader.replace(/\s+/g, " ").trim();
       }
 
-      // Grade 12 / 13 (Handles legacy Sinhala font encodings from 12A sheet + Unicode)
       const rawExact = String(rawHeader || "").trim();
       const legacyMap = {
         "b;sydih": "ඉතිහාසය (History)",
@@ -1035,7 +982,6 @@
       if (grade === 12) allClasses.push("12C", "12D");
     }
 
-
     const timetableClassSelect = document.getElementById("timetableClassSelect");
     const boyLeaderInput = document.getElementById("boyLeaderInput");
     const girlLeaderInput = document.getElementById("girlLeaderInput");
@@ -1090,8 +1036,6 @@
 
     const paperClassSelect = document.getElementById("tPaperClassSelect");
     const paperSubjectSelect = document.getElementById("tPaperSubjectSelect");
-    // Student paper download handled on student class page
-
 
     function populatePaperSubjects() {
       const cls = paperClassSelect.value || "6A";
@@ -1123,8 +1067,6 @@
       opt3.value = cls;
       opt3.textContent = `පන්තිය ${cls}`;
       paperClassSelect.appendChild(opt3);
-
-
     });
     classSelect.value = "6A";
     timetableClassSelect.value = "6A";
@@ -1140,27 +1082,35 @@
       await loadUploadedPapersForClass();
     });
 
-    // Send Notices Logic
     async function loadRecentNotices() {
       const listEl = document.getElementById("recentNoticesList");
       try {
-        const snap = await getDocs(collection(db, "class_notices"));
+        const snap = await getDocs(collection(db, "notices"));
         const items = [];
         snap.forEach((d) => items.push(d.data()));
-        items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        items.sort((a, b) => {
+          const ta = a.createdAt?.toDate ? a.createdAt.toDate().toISOString() : String(a.createdAt || "");
+          const tb = b.createdAt?.toDate ? b.createdAt.toDate().toISOString() : String(b.createdAt || "");
+          return tb.localeCompare(ta);
+        });
         const topItems = items.slice(0, 5);
         if (topItems.length === 0) {
           listEl.innerHTML = `<div style="color:#647469;">තවම නිවේදන යවා නැත.</div>`;
           return;
         }
-        listEl.innerHTML = topItems.map((n) => `
+        listEl.innerHTML = topItems.map((n) => {
+          const clsLabel = (n.scope === "all" || n.className === "ALL" || (!n.className && (!n.targetClasses || n.targetClasses.length === 0)))
+            ? "සියලුම පන්ති"
+            : (Array.isArray(n.targetClasses) && n.targetClasses.length > 0 ? n.targetClasses.join(", ") : n.className);
+          return `
           <div class="notice-pill-item">
             <strong>${n.title || "නිවේදනය"}</strong>
-            <span style="color:#4b5c50;font-size:12px;"> (${n.className === "ALL" ? "සියලුම පන්ති" : n.className})</span>
+            <span style="color:#4b5c50;font-size:12px;"> (${clsLabel})</span>
             ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
             <div style="color:#263229;margin-top:2px;">${n.body || ""}</div>
           </div>
-        `).join("");
+        `;
+        }).join("");
       } catch (err) {
         console.error(err);
         listEl.innerHTML = `<div style="color:#647469;">නිවේදන ලැයිස්තුව පූරණය කළ නොහැක.</div>`;
@@ -1183,17 +1133,24 @@
       statusEl.classList.remove("error");
       statusEl.textContent = "නිවේදනය යවමින් පවතී...";
 
+      const isAll = targetClass === "ALL";
       try {
-        await addDoc(collection(db, "class_notices"), {
-          className: targetClass,
-          priority,
+        await addDoc(collection(db, "notices"), {
           title,
           body,
+          priority,
+          teacherName: "ගුරු පාලන පුවරුව",
+          subject: "",
+          scope: isAll ? "all" : "class",
+          targetClasses: isAll ? [] : [targetClass],
+          className: isAll ? "" : targetClass,
+          attachmentUrl: "",
+          attachmentType: null,
           createdAt: new Date().toISOString()
         });
         document.getElementById("noticeTitle").value = "";
         document.getElementById("noticeBody").value = "";
-        statusEl.textContent = `✅ නිවේදනය සාර්ථකව යවන ලදී (${targetClass === "ALL" ? "සියලුම පන්ති" : targetClass})!`;
+        statusEl.textContent = `✅ නිවේදනය සාර්ථකව යවන ලදී (${isAll ? "සියලුම පන්ති" : targetClass})!`;
         await loadRecentNotices();
       } catch (err) {
         console.error(err);
@@ -1229,9 +1186,8 @@
     let currentTimetable = makeEmptyGrid();
     let currentCleaning = { Mon: "", Tue: "", Wed: "", Thu: "", Fri: "" };
     let studentsByAdm = {};
-    let parsedWorkbookCache = {}; // { className: { students: {...}, teacher: "..." } }
+    let parsedWorkbookCache = {};
 
-    // Parse a single worksheet from the school's Excel format
     function parseSchoolSheet(ws, sheetName) {
       const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: null });
       if (!rows || rows.length < 6) return null;
@@ -1240,7 +1196,6 @@
       const gradeMatch = cleanSheetName.match(/^(\d+)/);
       const grade = gradeMatch ? Number(gradeMatch[1]) : 6;
 
-      // Find header row containing "Admission Number" or "Students Name"
       let headerRowIdx = -1;
       let admCol = 1;
       let nameCol = 2;
@@ -1263,7 +1218,6 @@
 
       if (headerRowIdx === -1) return null;
 
-      // Extract Class Teacher if present in Row 2 (index 1)
       let classTeacher = "";
       if (rows[1]) {
         for (let c = nameCol + 1; c < rows[1].length; c++) {
@@ -1276,9 +1230,6 @@
       }
 
       const headerRow = rows[headerRowIdx] || [];
-      const subHeaderRow = rows[headerRowIdx + 1] || [];
-
-      // Identify subject mark columns (stop before Total Marks / Position / Grades)
       const subjectCols = [];
       let totalCol = -1;
       let avgCol = -1;
@@ -1294,8 +1245,6 @@
         if (hLow.includes("grade")) { break; }
 
         if (hVal) {
-          const subMarkFlag = String(subHeaderRow[c] || "").trim().toUpperCase();
-          // In school sheet, subject header is merged over M (col c) and G (col c+1)
           const mappedSubj = mapExcelSubjectToAppSubject(hVal, grade);
           if (mappedSubj) {
             subjectCols.push({ colIdx: c, subjectName: mappedSubj });
@@ -1312,7 +1261,6 @@
         const rawAdm = row[admCol] !== null && row[admCol] !== undefined ? String(row[admCol]).trim() : "";
         const rawName = row[nameCol] !== null && row[nameCol] !== undefined ? String(row[nameCol]).trim() : "";
 
-        // Skip summary/footer rows or empty rows
         if (!rawName && !rawAdm) continue;
         const nameLow = rawName.toLowerCase();
         if (nameLow.includes("total") || nameLow.includes("average") || nameLow.includes("highest") || nameLow.includes("lowest")) continue;
@@ -1330,7 +1278,6 @@
           }
         });
 
-        // Skip trailing blank template rows with no name and no scores
         if (!rawName && !hasAnyScore) continue;
 
         let isMissingAdm = false;
@@ -1404,7 +1351,6 @@
       `).join("");
     }
 
-    // Bulk Excel Upload & Auto-Save Handler
     document.getElementById("processBulkExcelBtn").addEventListener("click", async () => {
       const fileInput = document.getElementById("bulkExcelInput");
       const statusEl = document.getElementById("bulkUploadStatus");
@@ -1440,7 +1386,6 @@
           parsedWorkbookCache[parsed.className] = parsed;
           allMissing.push(...parsed.missingList);
 
-          // Auto-save to Firestore class_marks_sheet
           await setDoc(doc(db, "class_marks_sheet", getRecordKeyForClass(parsed.className)), {
             year: y,
             term: t,
@@ -1467,7 +1412,6 @@
 
         renderMissingAdmTable(allMissing);
 
-        // Select the first uploaded class if current class wasn't in the file
         if (!parsedWorkbookCache[classSelect.value]) {
           const firstCls = Object.keys(parsedWorkbookCache)[0];
           if (firstCls && allClasses.includes(firstCls)) {
@@ -1486,7 +1430,6 @@
       }
     });
 
-    // Save Missing Admission Numbers from the quick-fix box
     document.getElementById("saveMissingAdmBtn").addEventListener("click", async () => {
       const inputs = document.querySelectorAll("input.missing-adm-inp");
       const statusEl = document.getElementById("missingAdmStatus");
@@ -1568,7 +1511,6 @@
       document.getElementById("sheetMetaBanner").textContent =
         `වර්ෂය: ${y} | වාරය: ${t} | පන්තිය: ${c} | විෂය: ${s}`;
       document.getElementById("sheetSubjectTh").textContent = `ලකුණ (${s})`;
-
     }
 
     function renderMarksEntryTable() {
@@ -1625,7 +1567,6 @@
       }).join("");
     }
 
-    // Save edited marks or updated admission numbers in the class table
     document.getElementById("saveSubjectMarksBtn").addEventListener("click", async () => {
       const y = yearSelect.value;
       const t = termSelect.value;
@@ -1694,7 +1635,6 @@
       }
     });
 
-    // Download Full Class Sheet (.xlsx)
     document.getElementById("downloadFullSheetBtn").addEventListener("click", () => {
       const y = yearSelect.value;
       const t = termSelect.value;
@@ -1819,9 +1759,9 @@
     }
 
     async function loadStudentPapersByTerm() {
-      const cls = stuPaperClassSelect.value || "6A";
-      const selectedTerm = stuPaperTermSelect.value || "ALL";
-      const listEl = document.getElementById("studentPapersList");
+      const cls = paperClassSelect.value || "6A";
+      const selectedTerm = "ALL";
+      const listEl = document.getElementById("uploadedPapersList");
       try {
         const snap = await getDocs(query(collection(db, "class_resources"), where("className", "==", cls)));
         let items = [];
@@ -1947,7 +1887,6 @@
       }
     });
 
-    // Helper: read file as Data URL (fallback if Firebase Storage rules block uploads)
     function readFileAsDataURL(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1957,13 +1896,11 @@
       });
     }
 
-    // Past / Practice Paper File Upload (PDF / JPG / PNG)
     document.getElementById("tAddResBtn").addEventListener("click", async () => {
       const cls = paperClassSelect.value || classSelect.value;
       const subject = paperSubjectSelect.value;
       const category = document.getElementById("tResCategory").value;
       const term = document.getElementById("tResTerm").value;
-      const title = `${subject} - ${term} වන වාරය`;
       const fileInput = document.getElementById("tResFile");
       const statusEl = document.getElementById("tAddResStatus");
 
@@ -1979,7 +1916,7 @@
       }
 
       const file = fileInput.files[0];
-      const maxBytes = 15 * 1024 * 1024; // 15 MB limit
+      const maxBytes = 15 * 1024 * 1024;
       if (file.size > maxBytes) {
         statusEl.classList.add("error");
         statusEl.textContent = "ෆයිල් එක 15MB ට වඩා කුඩා විය යුතුය.";
@@ -1998,7 +1935,6 @@
           await uploadBytes(fileRef, file, { contentType: file.type });
           downloadUrl = await getDownloadURL(fileRef);
         } catch (storageErr) {
-          // Fallback for small files (< 850KB) if Firebase Storage rules aren't open yet
           if (file.size <= 850 * 1024) {
             downloadUrl = await readFileAsDataURL(file);
           } else {
