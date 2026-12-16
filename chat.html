@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>විද්‍යාරාජ විද්‍යාලය - පන්ති Chat</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Arial, sans-serif;
+      background: #dce6df;
+      margin: 0;
+      padding: 12px;
+      color: #111b21;
+    }
+    .chat-app {
+      max-width: 780px;
+      margin: auto;
+      background: #efeae2;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(15, 35, 22, 0.16);
+      border: 1px solid #c6d4ca;
+      display: flex;
+      flex-direction: column;
+      min-height: 88vh;
+    }
+    .chat-header {
+      background: #0f5257;
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chat-title-wrap h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .chat-subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .header-actions select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      background: #ffffff;
+      color: #0f5257;
+    }
+    .hdr-btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .hdr-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .sender-bar {
+      background: #f7f9f7;
+      padding: 10px 14px;
+      border-bottom: 1px solid #d5e0d8;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+    .sender-bar input, .sender-bar select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #b8c7bc;
+      font-family: inherit;
+      font-size: 13px;
+      background: #ffffff;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background-color: #efeae2;
+      max-height: 56vh;
+    }
+    .status-banner {
+      text-align: center;
+      font-size: 12px;
+      color: #3d4f43;
+      background: rgba(255, 255, 255, 0.75);
+      padding: 5px 10px;
+      border-radius: 999px;
+      align-self: center;
+    }
+    .error-text {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .bubble {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      position: relative;
+      align-self: flex-start;
+      border-top-left-radius: 3px;
+    }
+    .bubble.mine {
+      background: #d9fdd3;
+      align-self: flex-end;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 3px;
+    }
+    .bubble-sender {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f5257;
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .role-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e6f4ea;
+      color: #14532d;
+    }
+    .bubble-text {
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-line;
+      word-break: break-word;
+    }
+    .bubble-img {
+      max-width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      margin-top: 6px;
+      display: block;
+    }
+    .file-card {
+      margin-top: 6px;
+      background: rgba(15, 82, 87, 0.08);
+      border: 1px solid rgba(15, 82, 87, 0.25);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .file-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f5257;
+      word-break: break-all;
+    }
+    .file-actions a {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffffff;
+      background: #0f5257;
+      padding: 4px 9px;
+      border-radius: 6px;
+      text-decoration: none;
+      margin-left: 4px;
+    }
+    .bubble-meta {
+      margin-top: 4px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #54656f;
+    }
+    .del-msg-btn {
+      border: none;
+      background: transparent;
+      color: #991b1b;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .attachment-preview {
+      background: #f0f7f4;
+      border-top: 1px solid #cfe0d4;
+      padding: 6px 14px;
+      font-size: 12px;
+      color: #0f5257;
+      font-weight: 700;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .clear-file-btn {
+      border: none;
+      background: #fee2e2;
+      color: #991b1b;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .composer {
+      background: #f0f2f5;
+      padding: 10px 12px;
+      border-top: 1px solid #d5e0d8;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+    .attach-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid #b8c7bc;
+      background: #ffffff;
+      color: #0f5257;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .composer textarea {
+      flex: 1;
+      border: 1px solid #b8c7bc;
+      border-radius: 18px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: none;
+      min-height: 42px;
+      max-height: 110px;
+      background: #ffffff;
+    }
+    .send-btn {
+      padding: 10px 16px;
+      height: 42px;
+      border-radius: 20px;
+      border: none;
+      background: #1b5e20;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .send-btn:hover {
+      background: #144318;
+    }
+    .send-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-app">
+    <div class="chat-header">
+      <div class="chat-title-wrap">
+        <h1 id="chatHeading">පන්ති Chat</h1>
+        <div class="chat-subtitle">විද්‍යාරාජ විද්‍යාලය • පණිවිඩ, පින්තූර සහ ලේඛන</div>
+      </div>
+      <div class="header-actions">
+        <select id="classSelect" aria-label="පන්තිය තෝරන්න"></select>
+        <button type="button" class="hdr-btn" id="refreshBtn">🔄 Refresh</button>
+        <button type="button" class="hdr-btn" id="backClassBtn">පන්ති පිටුවට</button>
+      </div>
+    </div>
+
+    <div class="sender-bar">
+      <input type="text" id="senderNameInput" placeholder="ඔබේ නම (උදා: සමීර සර් / අම්මා)" />
+      <select id="senderRoleSelect">
+        <option value="ගුරුවරයා">ගුරුවරයා</option>
+        <option value="දෙමාපියා">දෙමාපියා</option>
+        <option value="ශිෂ්‍යයා">ශිෂ්‍යයා</option>
+      </select>
+    </div>
+
+    <div class="chat-messages" id="messagesContainer">
+      <div class="status-banner" id="statusBanner">පණිවිඩ පූරණය වෙමින් පවතී...</div>
+    </div>
+
+    <div class="attachment-preview" id="attachmentPreview">
+      <span id="attachmentNameLabel">ෆයිල් තෝරා නැත</span>
+      <button type="button" class="clear-file-btn" id="clearFileBtn">ඉවත් කරන්න</button>
+    </div>
+
+    <form class="composer" id="chatForm">
+      <input
+        type="file"
+        id="fileInput"
+        accept=".jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,image/*,application/pdf"
+        style="display:none;"
+      />
+      <button type="button" class="attach-btn" id="attachBtn" title="ෆයිල් / පින්තූරයක් අමුණන්න">📎</button>
+      <textarea id="messageInput" rows="1" placeholder="පණිවිඩයක් ලියන්න..."></textarea>
+      <button type="submit" class="send-btn" id="sendBtn">යවන්න</button>
+    </form>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      query,
+      where,
+      doc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getStorage,
+      ref as storageRef,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCjd8TZauFkVn-GRB46MRduNJJ5e47sWC8",
+      authDomain: "vidyaraja-school-app.firebaseapp.com",
+      projectId: "vidyaraja-school-app",
+      storageBucket: "vidyaraja-school-app.firebasestorage.app",
+      messagingSenderId: "338243345867",
+      appId: "1:338243345867:web:a6adb16d88e41dca632a4e",
+      measurementId: "G-CY7TK6QJM"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const initialClass = (params.get("class") || "7B").trim().toUpperCase();
+
+    const classSelect = document.getElementById("classSelect");
+    const chatHeading = document.getElementById("chatHeading");
+    const senderNameInput = document.getElementById("senderNameInput");
+    const senderRoleSelect = document.getElementById("senderRoleSelect");
+    const messagesContainer = document.getElementById("messagesContainer");
+    const fileInput = document.getElementById("fileInput");
+    const attachBtn = document.getElementById("attachBtn");
+    const attachmentPreview = document.getElementById("attachmentPreview");
+    const attachmentNameLabel = document.getElementById("attachmentNameLabel");
+    const clearFileBtn = document.getElementById("clearFileBtn");
+    const messageInput = document.getElementById("messageInput");
+    const sendBtn = document.getElementById("sendBtn");
+
+    const classes = [];
+    for (let g = 1; g <= 13; g++) {
+      for (const s of ["A", "B"]) classes.push(`${g}${s}`);
+      if (g === 12) classes.push("12C", "12D");
+    }
+    classes.forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = `${c} පන්තිය`;
+      classSelect.appendChild(opt);
+    });
+    classSelect.value = classes.includes(initialClass) ? initialClass : "7B";
+
+    senderNameInput.value = localStorage.getItem("vr_chat_sender") || "";
+    senderRoleSelect.value = localStorage.getItem("vr_chat_role") || "ගුරුවරයා";
+
+    senderNameInput.addEventListener("input", () => {
+      localStorage.setItem("vr_chat_sender", senderNameInput.value.trim());
+    });
+    senderRoleSelect.addEventListener("change", () => {
+      localStorage.setItem("vr_chat_role", senderRoleSelect.value);
+    });
+
+    function syncClassHeader() {
+      const cls = classSelect.value;
+      chatHeading.textContent = `${cls} පන්ති Chat`;
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("ෆයිල් එක කියවීමට නොහැකි විය."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatTime(isoOrTs) {
+      if (!isoOrTs) return "";
+      const d = new Date(isoOrTs);
+      if (Number.isNaN(d.getTime())) return String(isoOrTs);
+      return d.toLocaleString("si-LK", {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    attachBtn.addEventListener("click", () => fileInput.click());
+
+    fileInput.addEventListener("change", () => {
+      const f = fileInput.files && fileInput.files[0];
+      if (f) {
+        attachmentNameLabel.textContent = `📎 ${f.name} (${Math.max(1, Math.round(f.size / 1024))} KB)`;
+        attachmentPreview.style.display = "flex";
+      } else {
+        attachmentPreview.style.display = "none";
+      }
+    });
+
+    clearFileBtn.addEventListener("click", () => {
+      fileInput.value = "";
+      attachmentPreview.style.display = "none";
+    });
+
+    messageInput.addEventListener("input", () => {
+      messageInput.style.height = "auto";
+      messageInput.style.height = Math.min(messageInput.scrollHeight, 110) + "px";
+    });
+
+    async function loadMessages() {
+      syncClassHeader();
+      const cls = classSelect.value;
+      messagesContainer.innerHTML = `<div class="status-banner" id="statusBanner">පණිවිඩ පූරණය වෙමින් පවතී...</div>`;
+
+      try {
+        const qRef = query(collection(db, "class_chat"), where("className", "==", cls));
+        const snap = await getDocs(qRef);
+        const rows = [];
+        snap.forEach((docSnap) => {
+          rows.push({ id: docSnap.id, ...docSnap.data() });
+        });
+
+        rows.sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")));
+
+        messagesContainer.innerHTML = "";
+        if (rows.length === 0) {
+          messagesContainer.innerHTML = `<div class="status-banner">${cls} පන්තියේ තවම chat පණිවිඩ නොමැත. පළමු පණිවිඩය යවන්න!</div>`;
+          return;
+        }
+
+        const currentSender = (senderNameInput.value || "").trim().toLowerCase();
+
+        rows.forEach((m) => {
+          const isMine = currentSender && (m.senderName || "").trim().toLowerCase() === currentSender;
+          const bubble = document.createElement("div");
+          bubble.className = isMine ? "bubble mine" : "bubble";
+
+          const senderRow = document.createElement("div");
+          senderRow.className = "bubble-sender";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = m.senderName || "පරිශීලක";
+          senderRow.appendChild(nameSpan);
+
+          if (m.senderRole) {
+            const roleSpan = document.createElement("span");
+            roleSpan.className = "role-badge";
+            roleSpan.textContent = m.senderRole;
+            senderRow.appendChild(roleSpan);
+          }
+          bubble.appendChild(senderRow);
+
+          if (m.text) {
+            const textDiv = document.createElement("div");
+            textDiv.className = "bubble-text";
+            textDiv.textContent = m.text;
+            bubble.appendChild(textDiv);
+          }
+
+          if (m.fileUrl) {
+            const isImg = m.fileType === "image" || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(m.fileUrl);
+            if (isImg) {
+              const img = document.createElement("img");
+              img.className = "bubble-img";
+              img.src = m.fileUrl;
+              img.alt = m.fileName || "පින්තූරය";
+              bubble.appendChild(img);
+            } else {
+              const fCard = document.createElement("div");
+              fCard.className = "file-card";
+
+              const fName = document.createElement("div");
+              fName.className = "file-name";
+              fName.textContent = `📄 ${m.fileName || "ලේඛනය"}`;
+              fCard.appendChild(fName);
+
+              const fActs = document.createElement("div");
+              fActs.className = "file-actions";
+
+              const viewUrl = /^https?:\/\//i.test(m.fileUrl) && /\.pdf(\?|$)/i.test(m.fileUrl)
+                ? `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(m.fileUrl)}`
+                : m.fileUrl;
+
+              const openLink = document.createElement("a");
+              openLink.href = viewUrl;
+              openLink.target = "_blank";
+              openLink.rel = "noopener noreferrer";
+              openLink.textContent = "බලන්න";
+              fActs.appendChild(openLink);
+
+              const dlLink = document.createElement("a");
+              dlLink.href = m.fileUrl;
+              dlLink.download = m.fileName || "document";
+              dlLink.textContent = "Download";
+              fActs.appendChild(dlLink);
+
+              fCard.appendChild(fActs);
+              bubble.appendChild(fCard);
+            }
+          }
+
+          const meta = document.createElement("div");
+          meta.className = "bubble-meta";
+
+          const timeSpan = document.createElement("span");
+          timeSpan.textContent = formatTime(m.createdAt);
+          meta.appendChild(timeSpan);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "del-msg-btn";
+          delBtn.textContent = "මකන්න";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm("මෙම පණිවිඩය මකා දැමීමට අවශ්‍යද?")) return;
+            try {
+              await deleteDoc(doc(db, "class_chat", m.id));
+              bubble.remove();
+            } catch (err) {
+              alert(`මකා දැමීමේ දෝෂයක්: ${err.message}`);
+            }
+          });
+          meta.appendChild(delBtn);
+
+          bubble.appendChild(meta);
+          messagesContainer.appendChild(bubble);
+        });
+
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      } catch (err) {
+        console.error(err);
+        messagesContainer.innerHTML = `<div class="status-banner error-text">දෝෂයක්: ${err.code || err.message}</div>`;
+      }
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cls = classSelect.value;
+      const senderName = senderNameInput.value.trim();
+      const senderRole = senderRoleSelect.value;
+      const text = messageInput.value.trim();
+      const file = fileInput.files && fileInput.files[0];
+
+      if (!senderName) {
+        alert("කරුණාකර ඔබේ නම ඇතුළත් කරන්න.");
+        senderNameInput.focus();
+        return;
+      }
+      if (!text && !file) {
+        alert("පණිවිඩයක් ලියන්න හෝ ෆයිල් එකක් තෝරන්න.");
+        return;
+      }
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "යවමින්...";
+
+      try {
+        let fileUrl = "";
+        let fileName = "";
+        let fileType = "";
+
+        if (file) {
+          if (file.size > 15 * 1024 * 1024) {
+            throw new Error("ෆයිල් එක 15MB ට වඩා කුඩා විය යුතුය.");
+          }
+          fileName = file.name;
+          fileType = file.type.startsWith("image/") ? "image" : "file";
+          const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+
+          try {
+            const refObj = storageRef(storage, `class_chat/${cls}/${safeName}`);
+            await uploadBytes(refObj, file, { contentType: file.type || "application/octet-stream" });
+            fileUrl = await getDownloadURL(refObj);
+          } catch (storageErr) {
+            if (file.size <= 750 * 1024) {
+              fileUrl = await readFileAsDataURL(file);
+            } else {
+              throw storageErr;
+            }
+          }
+        }
+
+        await addDoc(collection(db, "class_chat"), {
+          className: cls,
+          senderName,
+          senderRole,
+          text,
+          fileUrl,
+          fileName,
+          fileType,
+          createdAt: new Date().toISOString()
+        });
+
+        messageInput.value = "";
+        messageInput.style.height = "auto";
+        fileInput.value = "";
+        attachmentPreview.style.display = "none";
+        await loadMessages();
+      } catch (err) {
+        console.error(err);
+        alert(`යැවීමේ දෝෂයක්: ${err.code || err.message}`);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "යවන්න";
+      }
+    });
+
+    classSelect.addEventListener("change", loadMessages);
+    document.getElementById("refreshBtn").addEventListener("click", loadMessages);
+    document.getElementById("backClassBtn").addEventListener("click", () => {
+      window.location.href = `class.html?class=${encodeURIComponent(classSelect.value)}`;
+    });
+
+    loadMessages();
+  </script>
+</body>
+</html>
