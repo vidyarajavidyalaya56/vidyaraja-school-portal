@@ -131,10 +131,9 @@
     .warn-btn:hover { background: #92400e; }
     .del-btn {
       background: #b91c1c;
-      padding: 6px 12px;
-      font-size: 12px;
+      padding: 7px 14px;
+      font-size: 13px;
       border-radius: 6px;
-      flex-shrink: 0;
     }
     .del-btn:hover { background: #991b1b; }
 
@@ -163,9 +162,8 @@
       padding: 9px 0;
       font-size: 13px;
       display: flex;
-      justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
+      gap: 8px;
     }
     .notice-pill-item:last-child { border-bottom: none; }
     .urgent-tag {
@@ -1101,7 +1099,7 @@
       return 0;
     }
 
-    // Load ALL Notices without missing any document
+    // Load ALL Notices without per-item delete buttons
     async function loadRecentNotices() {
       const listEl = document.getElementById("recentNoticesList");
       const titleEl = document.getElementById("noticesListTitle");
@@ -1128,53 +1126,27 @@
         listEl.innerHTML = items.map((n, index) => {
           const titleText = n.title || n.subject || n.heading || "නිවේදනය";
           const bodyText = n.body || n.message || n.text || n.description || "";
-          const clsLabel = (!n.className || n.className === "ALL") ? "සියලුම පන්ති" : n.className;
+          const clsVal = n.className || n.targetClass || "ALL";
+          const clsLabel = clsVal === "ALL" ? "සියලුම පන්ති" : clsVal;
 
           return `
             <div class="notice-pill-item" data-notice-id="${n.id}">
-              <div style="display:flex;align-items:flex-start;gap:8px;">
-                <input
-                  type="checkbox"
-                  class="notice-checkbox"
-                  value="${n.id}"
-                  style="width:auto;margin-top:3px;cursor:pointer;"
-                />
-                <div>
-                  <span style="color:#0f5257;font-weight:bold;">#${index + 1}</span>
-                  <strong>${titleText}</strong>
-                  <span style="color:#4b5c50;font-size:12px;"> (${clsLabel})</span>
-                  ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
-                  <div style="color:#263229;margin-top:2px;">${bodyText}</div>
-                </div>
+              <input
+                type="checkbox"
+                class="notice-checkbox"
+                value="${n.id}"
+                style="width:auto;margin-top:3px;cursor:pointer;"
+              />
+              <div>
+                <span style="color:#0f5257;font-weight:bold;">#${index + 1}</span>
+                <strong>${titleText}</strong>
+                <span style="color:#4b5c50;font-size:12px;"> (${clsLabel})</span>
+                ${n.priority === "urgent" ? `<span class="urgent-tag">හදිසි</span>` : ""}
+                <div style="color:#263229;margin-top:2px;">${bodyText}</div>
               </div>
-              <button type="button" class="del-btn delete-notice-btn" data-id="${n.id}">🗑️ මකන්න</button>
             </div>
           `;
         }).join("");
-
-        listEl.querySelectorAll(".delete-notice-btn").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const noticeId = btn.dataset.id;
-            if (!noticeId) return;
-            if (!confirm("මෙම නිවේදනය ස්ථිරවම මකා දැමීමට අවශ්‍යද?")) return;
-
-            btn.disabled = true;
-            btn.textContent = "මකමින්...";
-            statusEl.classList.remove("error");
-
-            try {
-              await deleteDoc(doc(db, "class_notices", noticeId));
-              statusEl.textContent = "🗑️ නිවේදනය සාර්ථකව මකා දමන ලදී!";
-              await loadRecentNotices();
-            } catch (err) {
-              console.error(err);
-              statusEl.classList.add("error");
-              statusEl.textContent = `නිවේදනය මැකීමේ දෝෂයක්: ${err.code || err.message}`;
-              btn.disabled = false;
-              btn.textContent = "🗑️ මකන්න";
-            }
-          });
-        });
       } catch (err) {
         console.error(err);
         statusEl.classList.add("error");
@@ -1210,6 +1182,9 @@
       try {
         for (const cb of checked) {
           await deleteDoc(doc(db, "class_notices", cb.value));
+          try {
+            await deleteDoc(doc(db, "notices", cb.value));
+          } catch (_) {}
         }
         statusEl.textContent = `✅ තෝරාගත් නිවේදන ${checked.length} සාර්ථකව මකා දමන ලදී!`;
         await loadRecentNotices();
@@ -1236,14 +1211,23 @@
       statusEl.classList.remove("error");
       statusEl.textContent = "නිවේදනය යවමින් පවතී...";
 
+      const payload = {
+        className: targetClass,
+        targetClass: targetClass,
+        priority,
+        title,
+        body,
+        message: body,
+        sender: "ගුරු පාලන පුවරුව",
+        createdAt: new Date().toISOString()
+      };
+
       try {
-        await addDoc(collection(db, "class_notices"), {
-          className: targetClass,
-          priority,
-          title,
-          body,
-          createdAt: new Date().toISOString()
-        });
+        const addedDoc = await addDoc(collection(db, "class_notices"), payload);
+        try {
+          await setDoc(doc(db, "notices", addedDoc.id), payload);
+        } catch (_) {}
+
         document.getElementById("noticeTitle").value = "";
         document.getElementById("noticeBody").value = "";
         statusEl.textContent = `✅ නිවේදනය සාර්ථකව යවන ලදී (${targetClass === "ALL" ? "සියලුම පන්ති" : targetClass})!`;
