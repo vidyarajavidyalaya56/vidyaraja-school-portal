@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>පන්ති නිවේදන - විද්‍යාරාජ විද්‍යාලය</title>
+  <title>විද්‍යාරාජ විද්‍යාලය - නිවේදන</title>
   <style>
     * { box-sizing: border-box; }
     body {
       font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Arial, sans-serif;
-      background: #dce6df;
+      background-color: #dce6df;
+      min-height: 100vh;
       margin: 0;
-      padding: 16px;
+      padding: 18px 14px;
       color: #1f2922;
     }
     .container {
@@ -24,14 +25,16 @@
     }
     .school-header {
       text-align: center;
-      font-size: 24px;
-      font-weight: bold;
-      color: #0f5257;
-      background: #f2f8f8;
-      padding: 12px;
-      border-radius: 10px;
-      border-bottom: 3px solid #0f5257;
+      font-family: "Noto Sans Sinhala", "Nirmala UI", "Iskoola Pota", Georgia, serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #144d29;
+      background: #f4f9f5;
       margin-bottom: 16px;
+      padding: 14px 12px;
+      border-radius: 10px;
+      border-bottom: 3px solid #1b5e20;
     }
     .top-bar {
       display: flex;
@@ -39,101 +42,124 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       padding-bottom: 12px;
-      border-bottom: 1px solid #dfe7e1;
+      border-bottom: 1px solid #e0e6e1;
     }
-    h1 { margin: 0; font-size: 20px; color: #14532d; }
-    .back-btn {
-      padding: 9px 14px;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: bold;
-      background: #eef4ef;
+    h1 {
+      margin: 0;
       color: #14532d;
-      border: 1px solid #1b5e20;
-      border-radius: 8px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .back-btn, .refresh-btn {
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 6px;
       cursor: pointer;
     }
-    .back-btn:hover { background: #dce9df; }
+    .back-btn {
+      background: #1b5e20;
+      color: #ffffff;
+      border: none;
+    }
+    .back-btn:hover { background: #14532d; }
+    .refresh-btn {
+      background: #eef4ef;
+      color: #14532d;
+      border: 1.5px solid #1b5e20;
+    }
+    .refresh-btn:hover { background: #dce8de; }
+
     .notice-card {
-      background: #f8fbf9;
-      border: 1px solid #d5e2d8;
-      border-left: 5px solid #0f5257;
-      border-radius: 10px;
+      border: 1px solid #dce5de;
+      border-left: 5px solid #1b5e20;
+      border-radius: 8px;
       padding: 14px 16px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      background: #f8fbf9;
     }
     .notice-card.urgent {
-      border-left-color: #c5221f;
-      background: #fff9f9;
+      border-left-color: #b91c1c;
+      background: #fff8f8;
     }
-    .notice-top {
+    .notice-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 6px;
+    }
+    .urgent-badge {
+      display: inline-block;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+    .notice-info {
+      font-size: 13px;
+      color: #14532d;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .notice-body {
+      font-size: 15px;
+      line-height: 1.55;
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+    .notice-img {
+      max-width: 100%;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .notice-link {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: #1b5e20;
+      font-weight: 700;
+    }
+    .notice-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 6px;
     }
-    .notice-title {
-      font-size: 16px;
-      font-weight: bold;
-      color: #14532d;
+    .notice-time {
+      font-size: 13px;
+      color: #55665a;
     }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: bold;
-      background: #e6f4ea;
-      color: #14532d;
-    }
-    .badge.urgent {
+    .delete-btn {
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
       background: #fee2e2;
       color: #991b1b;
-    }
-    .notice-meta {
-      font-size: 12px;
-      color: #526357;
-      margin-bottom: 8px;
-    }
-    .notice-body {
-      font-size: 14px;
-      line-height: 1.6;
-      color: #1f2922;
-      white-space: pre-wrap;
-    }
-    .attachment-box {
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed #cbd8cf;
-    }
-    .attachment-img {
-      max-width: 100%;
-      max-height: 360px;
-      border-radius: 8px;
-      border: 1px solid #c6d4ca;
-      display: block;
-      margin-top: 6px;
-    }
-    .attachment-link {
-      display: inline-block;
-      margin-top: 4px;
-      padding: 6px 12px;
-      background: #0f5257;
-      color: #ffffff;
-      text-decoration: none;
+      border: 1px solid #fca5a5;
       border-radius: 6px;
-      font-size: 13px;
-      font-weight: bold;
+      cursor: pointer;
+    }
+    .delete-btn:hover {
+      background: #fecaca;
     }
     .status {
-      font-size: 14px;
+      color: #4b5c50;
+      margin-bottom: 14px;
       font-weight: 600;
-      color: #475569;
-      padding: 12px 0;
     }
     .error { color: #c5221f; }
   </style>
@@ -142,15 +168,17 @@
   <div class="container">
     <div class="school-header">විද්‍යාරාජ විද්‍යාලය</div>
     <div class="top-bar">
-      <h1 id="pageTitle">📢 පන්ති නිවේදන</h1>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="back-btn" id="refreshBtn">🔄 නැවත පූරණය</button>
-        <button type="button" class="back-btn" id="backToClassBtn">පන්ති පිටුවට</button>
+      <h1 id="pageHeading">නිවේදන</h1>
+      <div class="btn-group">
+        <button type="button" class="refresh-btn" id="refreshBtn">නැවත පුරණය</button>
+        <button type="button" class="back-btn" id="backBtn">පන්ති පිටුවට</button>
       </div>
     </div>
 
-    <div id="noticesStatus" class="status">නිවේදන පූරණය වෙමින් පවතී...</div>
-    <div id="noticesList"></div>
+    <div id="viewSection">
+      <div id="status" class="status">නිවේදන පූරණය වෙමින් පවතී...</div>
+      <div id="noticesList"></div>
+    </div>
   </div>
 
   <script type="module">
@@ -158,7 +186,9 @@
     import {
       getFirestore,
       collection,
-      getDocs
+      getDocs,
+      doc,
+      deleteDoc
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -175,142 +205,193 @@
     const db = getFirestore(app);
 
     const params = new URLSearchParams(window.location.search);
-    const className = (params.get("class") || "").trim();
+    const selectedClass = (params.get("class") || "").trim().toUpperCase();
 
-    const pageTitleEl = document.getElementById("pageTitle");
-    const statusEl = document.getElementById("noticesStatus");
-    const listEl = document.getElementById("noticesList");
+    const headingEl = document.getElementById("pageHeading");
+    const statusEl = document.getElementById("status");
+    const noticesListEl = document.getElementById("noticesList");
 
-    pageTitleEl.textContent = className
-      ? `📢 ${className} පන්ති නිවේදන`
-      : "📢 පාසල් සහ පන්ති නිවේදන";
+    headingEl.textContent = selectedClass
+      ? `${selectedClass} පන්ති නිවේදන`
+      : "නිවේදන";
 
-    document.getElementById("backToClassBtn").addEventListener("click", () => {
-      if (className) {
-        window.location.href = `class.html?class=${encodeURIComponent(className)}`;
-      } else {
-        window.location.href = "index.html";
-      }
+    document.getElementById("backBtn").addEventListener("click", () => {
+      window.location.href = selectedClass
+        ? `class.html?class=${encodeURIComponent(selectedClass)}`
+        : "class.html";
     });
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      loadNotices();
+    });
+
+    function getNoticeClasses(data) {
+      if (Array.isArray(data.targetClasses) && data.targetClasses.length > 0) {
+        return data.targetClasses.map((c) => String(c).trim().toUpperCase()).filter(Boolean);
+      }
+      const single = String(data.className || data.class || "").trim().toUpperCase();
+      if (!single || single === "ALL" || single.includes("සියලුම")) return [];
+      return [single];
     }
 
-    function formatDate(val) {
-      if (!val) return "";
-      const d = val?.toDate ? val.toDate() : new Date(val);
-      if (Number.isNaN(d.getTime())) return String(val);
-      return d.toLocaleString("si-LK", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-      });
+    function isAllNotice(data) {
+      const single = String(data.className || data.class || "").trim().toUpperCase();
+      if (data.scope === "all" || single === "ALL" || single.includes("සියලුම")) return true;
+      return getNoticeClasses(data).length === 0;
     }
 
-    function getSortTime(val) {
-      if (!val) return 0;
-      const d = val?.toDate ? val.toDate() : new Date(val);
-      return Number.isNaN(d.getTime()) ? 0 : d.getTime();
+    function isVisibleForClass(data, cls) {
+      if (!cls || isAllNotice(data)) return true;
+      return getNoticeClasses(data).includes(cls);
     }
 
-    function isNoticeForClass(n, targetCls) {
-      if (!targetCls) return true;
-      const clsUpper = targetCls.toUpperCase();
-      const singleCls = String(n.className || "").trim().toUpperCase();
-      const targets = Array.isArray(n.targetClasses)
-        ? n.targetClasses.map((c) => String(c || "").trim().toUpperCase())
-        : [];
+    function parseDateValue(createdAt) {
+      if (!createdAt) return 0;
+      if (typeof createdAt.toDate === "function") return createdAt.toDate().getTime();
+      const parsed = Date.parse(String(createdAt));
+      return Number.isNaN(parsed) ? 0 : parsed;
+    }
 
-      if (targets.includes(clsUpper)) return true;
-      if (singleCls && singleCls === clsUpper) return true;
-      if (n.scope === "all" || singleCls === "ALL") return true;
-      if (!singleCls && targets.length === 0) return true;
-      return false;
+    function formatDateLabel(createdAt) {
+      if (!createdAt) return "දැන්";
+      if (typeof createdAt.toDate === "function") return createdAt.toDate().toLocaleString("si-LK");
+      const d = new Date(String(createdAt));
+      if (!Number.isNaN(d.getTime())) return d.toLocaleString("si-LK");
+      return String(createdAt);
     }
 
     async function loadNotices() {
       statusEl.classList.remove("error");
       statusEl.textContent = "නිවේදන පූරණය වෙමින් පවතී...";
-      listEl.innerHTML = "";
+      noticesListEl.innerHTML = "";
 
       try {
-        const snap = await getDocs(collection(db, "notices"));
-        const allItems = [];
-        snap.forEach((docSnap) => {
-          allItems.push({ id: docSnap.id, ...docSnap.data() });
+        // Read from both class_notices (used by teacher panel) and notices (legacy/general notices)
+        const [classSnap, generalSnap] = await Promise.all([
+          getDocs(collection(db, "class_notices")),
+          getDocs(collection(db, "notices"))
+        ]);
+
+        const items = [];
+        classSnap.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (isVisibleForClass(data, selectedClass)) {
+            items.push({ id: docSnap.id, colName: "class_notices", data });
+          }
+        });
+        generalSnap.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (isVisibleForClass(data, selectedClass)) {
+            items.push({ id: docSnap.id, colName: "notices", data });
+          }
         });
 
-        const filtered = allItems.filter((n) => isNoticeForClass(n, className));
-        filtered.sort((a, b) => getSortTime(b.createdAt) - getSortTime(a.createdAt));
+        items.sort((a, b) => parseDateValue(b.data.createdAt) - parseDateValue(a.data.createdAt));
 
-        if (filtered.length === 0) {
-          statusEl.textContent = className
-            ? `${className} පන්තිය සඳහා දැනට නිවේදන නොමැත.`
-            : "දැනට නිවේදන නොමැත.";
+        if (items.length === 0) {
+          statusEl.textContent = "";
+          noticesListEl.innerHTML = "<p>දැනට නිවේදන නොමැත.</p>";
           return;
         }
 
-        statusEl.textContent = `නිවේදන ${filtered.length}ක් හමු විය.`;
+        statusEl.textContent = `නිවේදන ${items.length}ක් හමු විය.`;
 
-        listEl.innerHTML = filtered.map((n) => {
-          const isUrgent = n.priority === "urgent";
-          const clsLabel = (n.scope === "all" || n.className === "ALL" || (!n.className && (!n.targetClasses || n.targetClasses.length === 0)))
+        for (const item of items) {
+          const { id, colName, data } = item;
+          const isUrgent = data.priority === "urgent";
+          const card = document.createElement("div");
+          card.className = isUrgent ? "notice-card urgent" : "notice-card";
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "notice-title";
+          titleEl.textContent = data.title || "(මාතෘකාවක් නැත)";
+          if (isUrgent) {
+            const badge = document.createElement("span");
+            badge.className = "urgent-badge";
+            badge.textContent = "හදිසි නිවේදනය";
+            titleEl.appendChild(badge);
+          }
+          card.appendChild(titleEl);
+
+          const rawCls = String(data.className || data.class || "").trim();
+          const targetLabel = (!rawCls || rawCls.toUpperCase() === "ALL")
             ? "සියලුම පන්ති"
-            : (Array.isArray(n.targetClasses) && n.targetClasses.length > 0 ? n.targetClasses.join(", ") : n.className);
+            : `${rawCls} පන්තිය`;
 
-          const dateStr = formatDate(n.createdAt);
-          const teacherStr = n.teacherName ? ` • ${escapeHtml(n.teacherName)}` : "";
-          const subjStr = n.subject ? ` • ${escapeHtml(n.subject)}` : "";
+          const teacher = (data.teacherName || data.teacher || "").trim();
+          const subject = (data.subject || "").trim();
+          const infoEl = document.createElement("div");
+          infoEl.className = "notice-info";
+          const parts = [`පන්තිය: ${targetLabel}`];
+          if (teacher) parts.push(`ගුරුවරයා: ${teacher}`);
+          if (subject) parts.push(`විෂය: ${subject}`);
+          infoEl.textContent = parts.join(" • ");
+          card.appendChild(infoEl);
 
-          let attachmentHtml = "";
-          if (n.attachmentUrl) {
-            const url = String(n.attachmentUrl);
-            const type = String(n.attachmentType || "").toLowerCase();
-            if (type === "image" || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(url) || url.startsWith("data:image/")) {
-              attachmentHtml = `
-                <div class="attachment-box">
-                  <img src="${escapeHtml(url)}" alt="Attachment" class="attachment-img" />
-                </div>
-              `;
+          const bodyEl = document.createElement("div");
+          bodyEl.className = "notice-body";
+          bodyEl.textContent = data.body || data.message || "";
+          card.appendChild(bodyEl);
+
+          const url = (data.attachmentUrl || data.fileUrl || "").trim();
+          const type = (data.attachmentType || "").toLowerCase();
+          if (url) {
+            if (type === "image" || /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(url)) {
+              const img = document.createElement("img");
+              img.className = "notice-img";
+              img.src = url;
+              img.alt = data.title || "නිවේදන පින්තූරය";
+              card.appendChild(img);
             } else {
-              attachmentHtml = `
-                <div class="attachment-box">
-                  <a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="attachment-link">📎 ඇමුණුම බලන්න / Download</a>
-                </div>
-              `;
+              const link = document.createElement("a");
+              link.className = "notice-link";
+              link.href = url;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = "PDF / ෆයිල් බලන්න";
+              card.appendChild(link);
             }
           }
 
-          return `
-            <div class="notice-card ${isUrgent ? "urgent" : ""}">
-              <div class="notice-top">
-                <div class="notice-title">${escapeHtml(n.title || "නිවේදනය")}</div>
-                <span class="badge ${isUrgent ? "urgent" : ""}">${isUrgent ? "හදිසි නිවේදනය" : "සාමාන්‍ය"}</span>
-              </div>
-              <div class="notice-meta">
-                පන්තිය: <strong>${escapeHtml(clsLabel)}</strong>${subjStr}${teacherStr}${dateStr ? ` • ${escapeHtml(dateStr)}` : ""}
-              </div>
-              <div class="notice-body">${escapeHtml(n.body || "")}</div>
-              ${attachmentHtml}
-            </div>
-          `;
-        }).join("");
+          const footerEl = document.createElement("div");
+          footerEl.className = "notice-footer";
+
+          const timeEl = document.createElement("div");
+          timeEl.className = "notice-time";
+          timeEl.textContent = formatDateLabel(data.createdAt);
+          footerEl.appendChild(timeEl);
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "delete-btn";
+          delBtn.textContent = "මකන්න";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm("මෙම නිවේදනය මකා දැමීමට අවශ්‍යද?")) return;
+            try {
+              await deleteDoc(doc(db, colName, id));
+              card.remove();
+              const remaining = noticesListEl.querySelectorAll(".notice-card").length;
+              statusEl.textContent = remaining > 0 ? `නිවේදන ${remaining}ක් හමු විය.` : "";
+              if (remaining === 0) {
+                noticesListEl.innerHTML = "<p>දැනට නිවේදන නොමැත.</p>";
+              }
+            } catch (err) {
+              console.error(err);
+              alert(`මකා දැමීමේ දෝෂයක්: ${err.message}`);
+            }
+          });
+          footerEl.appendChild(delBtn);
+
+          card.appendChild(footerEl);
+          noticesListEl.appendChild(card);
+        }
       } catch (err) {
         console.error(err);
+        statusEl.textContent = `නිවේදන පූරණය කිරීමේ දෝෂයක්: ${err.code || err.message}`;
         statusEl.classList.add("error");
-        statusEl.textContent = `දෝෂයක්: ${err.code || err.message}`;
       }
     }
 
-    document.getElementById("refreshBtn").addEventListener("click", loadNotices);
     loadNotices();
   </script>
 </body>
